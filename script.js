@@ -5,27 +5,14 @@
  */
 
 // ============================================================================
-// 1. DADOS DE NÍVEIS, BANCO INICIAL E DESAFIOS
+// 1. NÍVEIS, BANCO INICIAL E DESAFIOS
 // ============================================================================
-const INFO_NIVEIS = {
-    1: {
-        numeroFormatado: "01",
-        tag: "NÍVEL 01",
-        nomeMissao: "RECUPERAÇÃO"
-    },
-    2: {
-        numeroFormatado: "02",
-        tag: "NÍVEL 02",
-        nomeMissao: "AUDITORIA"
-    },
-    3: {
-        numeroFormatado: "03",
-        tag: "NÍVEL 03",
-        nomeMissao: "RESTAURAÇÃO"
-    }
+const NIVEIS_META = {
+    1: { numero: "01", tag: "NÍVEL 01", missao: "RECUPERAÇÃO" },
+    2: { numero: "02", tag: "NÍVEL 02", missao: "AUDITORIA" },
+    3: { numero: "03", tag: "NÍVEL 03", missao: "RESTAURAÇÃO" }
 };
 
-// Script SQLite inicial compatível com as tabelas 'restaurantes' e 'pedidos_novo' do HTML
 const SQL_SEED_INICIAL = `
 CREATE TABLE restaurantes (
     id_restaurante INTEGER PRIMARY KEY,
@@ -58,7 +45,7 @@ INSERT INTO pedidos_novo (id_pedido, id_restaurante, cliente, valor) VALUES
 `;
 
 const desafios = [
-    // --- NÍVEL 01: RECUPERAÇÃO (SELECT, WHERE, ORDER BY, LIMIT) ---
+    // --- NÍVEL 01: RECUPERAÇÃO ---
     {
         nivel: 1,
         id: 1,
@@ -66,16 +53,16 @@ const desafios = [
         conceito: "SELECT",
         enunciado: "O painel inicial apagou a lista de unidades. Recupere apenas o nome (restaurante) e a categoria de todos os restaurantes cadastrados.",
         queryEsperada: "SELECT restaurante, categoria FROM restaurantes;",
-        dica: "Use SELECT restaurante, categoria FROM restaurantes; para retornar apenas essas duas colunas."
+        dica: "Use SELECT restaurante, categoria FROM restaurantes; para retornar apenas essas colunas."
     },
     {
         nivel: 1,
         id: 2,
         titulo: "Filtro de Hambúrgueres",
         conceito: "WHERE",
-        enunciado: "Localize os registros da tabela restaurantes cuja categoria seja exatamente 'Hambúrguer'. Retorne restaurante e categoria.",
+        enunciado: "Localize os registros da tabela restaurantes cuja categoria seja exatamente 'Hambúrguer'. Exiba restaurante e categoria.",
         queryEsperada: "SELECT restaurante, categoria FROM restaurantes WHERE categoria = 'Hambúrguer';",
-        dica: "Filtre textos com aspas simples: WHERE categoria = 'Hambúrguer'."
+        dica: "Filtre textos usando aspas simples: WHERE categoria = 'Hambúrguer'."
     },
     {
         nivel: 1,
@@ -93,10 +80,10 @@ const desafios = [
         conceito: "ORDER BY + LIMIT",
         enunciado: "Exiba id_pedido, cliente e valor dos 3 pedidos com maior valor na tabela pedidos_novo.",
         queryEsperada: "SELECT id_pedido, cliente, valor FROM pedidos_novo ORDER BY valor DESC LIMIT 3;",
-        dica: "Ordene por valor DESC e aplique LIMIT 3 ao final da consulta."
+        dica: "Ordene por valor DESC e aplique LIMIT 3 no final."
     },
 
-    // --- NÍVEL 02: AUDITORIA (COUNT, SUM, GROUP BY, HAVING) ---
+    // --- NÍVEL 02: AUDITORIA ---
     {
         nivel: 2,
         id: 5,
@@ -111,7 +98,7 @@ const desafios = [
         id: 6,
         titulo: "Volume por Restaurante",
         conceito: "SUM + GROUP BY",
-        enunciado: "Calcule o total vendido (soma de valor) por id_restaurante na tabela pedidos_novo. Exiba id_restaurante e total_vendas.",
+        enunciado: "Calcule a soma de valor por id_restaurante na tabela pedidos_novo. Exiba id_restaurante e total_vendas.",
         queryEsperada: "SELECT id_restaurante, SUM(valor) AS total_vendas FROM pedidos_novo GROUP BY id_restaurante;",
         dica: "Combine SUM(valor) AS total_vendas com GROUP BY id_restaurante."
     },
@@ -122,7 +109,7 @@ const desafios = [
         conceito: "GROUP BY + HAVING",
         enunciado: "Liste categoria e a quantidade de restaurantes (qtd) apenas das categorias que possuem 2 ou mais restaurantes cadastrados.",
         queryEsperada: "SELECT categoria, COUNT(*) AS qtd FROM restaurantes GROUP BY categoria HAVING COUNT(*) >= 2;",
-        dica: "Agrupe por categoria e filtre o grupo com HAVING COUNT(*) >= 2."
+        dica: "Agrupe por categoria e filtre os grupos com HAVING COUNT(*) >= 2."
     },
     {
         nivel: 2,
@@ -134,7 +121,7 @@ const desafios = [
         dica: "Use AVG(valor) AS media_valor, GROUP BY cliente e ORDER BY media_valor DESC."
     },
 
-    // --- NÍVEL 03: RESTAURAÇÃO (JOIN, LEFT JOIN, DISTINCT, SUBQUERY) ---
+    // --- NÍVEL 03: RESTAURAÇÃO ---
     {
         nivel: 3,
         id: 9,
@@ -183,30 +170,34 @@ let tentativasRestantes = 3;
 let desafioConcluido = false;
 
 // ============================================================================
-// 3. REFERÊNCIAS DO DOM (ALINHADAS COM O HTML)
+// 3. REFERÊNCIAS DO DOM
 // ============================================================================
-const elNivelAtual = document.getElementById("nivel-atual");
-const elNomeMissao = document.getElementById("nome-missao");
-const elTagMissao = document.getElementById("tag-missao");
-const elConceitoDesafio = document.getElementById("conceito-desafio");
-const elTituloDesafio = document.getElementById("titulo-desafio");
-const elEnunciadoDesafio = document.getElementById("enunciado-desafio");
-const elLevelCards = Array.from(document.querySelectorAll(".level-card"));
+const dom = {};
 
-const elSqlInput = document.getElementById("sql-input");
-const elBtnDica = document.getElementById("btn-dica");
-const elBtnExecutar = document.getElementById("btn-executar");
-const elBtnProximo = document.getElementById("btn-proximo");
+function mapearElementosDOM() {
+    dom.nivelAtual = document.getElementById("nivel-atual");
+    dom.nomeMissao = document.getElementById("nome-missao");
+    dom.tagMissao = document.getElementById("tag-missao");
+    dom.conceitoDesafio = document.getElementById("conceito-desafio");
+    dom.tituloDesafio = document.getElementById("titulo-desafio");
+    dom.enunciadoDesafio = document.getElementById("enunciado-desafio");
+    dom.levelCards = Array.from(document.querySelectorAll(".level-card"));
 
-const elResultadoTabela = document.getElementById("resultado-tabela");
-const elTentativasRestantes = document.getElementById("tentativas-restantes");
-const elMensagemFeedback = document.getElementById("mensagem-feedback");
-const elAreaDica = document.getElementById("area-dica");
+    dom.sqlInput = document.getElementById("sql-input");
+    dom.btnDica = document.getElementById("btn-dica");
+    dom.btnExecutar = document.getElementById("btn-executar");
+    dom.btnProximo = document.getElementById("btn-proximo");
 
-const elModalRegras = document.getElementById("modal-regras");
-const elBtnAbrirRegras = document.getElementById("btn-abrir-regras");
-const elBtnFecharRegras = document.getElementById("btn-fechar-regras");
-const elBtnConfirmarRegras = document.getElementById("btn-confirmar-regras");
+    dom.resultadoTabela = document.getElementById("resultado-tabela");
+    dom.tentativasRestantes = document.getElementById("tentativas-restantes");
+    dom.mensagemFeedback = document.getElementById("mensagem-feedback");
+    dom.areaDica = document.getElementById("area-dica");
+
+    dom.modalRegras = document.getElementById("modal-regras");
+    dom.btnAbrirRegras = document.getElementById("btn-abrir-regras");
+    dom.btnFecharRegras = document.getElementById("btn-fechar-regras");
+    dom.btnConfirmarRegras = document.getElementById("btn-confirmar-regras");
+}
 
 // ============================================================================
 // 4. INICIALIZAÇÃO DO SQL.JS E BANCO DE DADOS
@@ -219,7 +210,6 @@ async function inicializarBancoDeDados() {
             locateFile: (file) => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/${file}`
         });
 
-        // Tenta carregar database.sql externo se existir; caso contrário, usa SQL_SEED_INICIAL
         try {
             const response = await fetch("database.sql", { cache: "no-store" });
             if (response.ok) {
@@ -229,14 +219,13 @@ async function inicializarBancoDeDados() {
                 }
             }
         } catch (_) {
-            // Ambiente local sem database.sql: mantém SQL_SEED_INICIAL
+            // Usa SQL_SEED_INICIAL caso database.sql não exista
         }
 
         db = new SQL.Database();
         db.run(sqlScriptInicial);
 
         carregarDesafio(0);
-        exibirFeedback("Sistema pronto. Digite sua consulta SQL e clique em EXECUTAR CONSULTA.", "info");
     } catch (erro) {
         console.error("Falha na inicialização:", erro);
         exibirFeedback(`Erro crítico ao iniciar o banco de dados: ${erro.message}`, "erro");
@@ -261,16 +250,15 @@ function resetarEstadoBanco() {
 // ============================================================================
 // 5. GERENCIAMENTO DE DESAFIOS E PROGRESSÃO
 // ============================================================================
-function atualizarIndicadoresNivel(nivel) {
-    const info = INFO_NIVEIS[nivel] || INFO_NIVEIS[1];
+function atualizarNivelUI(nivel) {
+    const meta = NIVEIS_META[nivel] || NIVEIS_META[1];
 
-    if (elNivelAtual) elNivelAtual.textContent = info.numeroFormatado;
-    if (elNomeMissao) elNomeMissao.textContent = info.nomeMissao;
-    if (elTagMissao) elTagMissao.textContent = info.tag;
+    if (dom.nivelAtual) dom.nivelAtual.textContent = meta.numero;
+    if (dom.nomeMissao) dom.nomeMissao.textContent = meta.missao;
+    if (dom.tagMissao) dom.tagMissao.textContent = meta.tag;
 
-    elLevelCards.forEach((card) => {
-        const cardNivel = Number(card.dataset.level);
-        card.classList.toggle("active", cardNivel === nivel);
+    dom.levelCards.forEach((card) => {
+        card.classList.toggle("active", Number(card.dataset.level) === nivel);
     });
 }
 
@@ -280,24 +268,24 @@ function carregarDesafio(indice) {
     tentativasRestantes = 3;
     desafioConcluido = false;
 
-    atualizarIndicadoresNivel(desafio.nivel);
+    atualizarNivelUI(desafio.nivel);
 
-    if (elConceitoDesafio) elConceitoDesafio.textContent = desafio.conceito;
-    if (elTituloDesafio) elTituloDesafio.textContent = desafio.titulo;
-    if (elEnunciadoDesafio) elEnunciadoDesafio.textContent = desafio.enunciado;
+    if (dom.conceitoDesafio) dom.conceitoDesafio.textContent = desafio.conceito;
+    if (dom.tituloDesafio) dom.tituloDesafio.textContent = desafio.titulo;
+    if (dom.enunciadoDesafio) dom.enunciadoDesafio.textContent = desafio.enunciado;
 
     atualizarContadorTentativas();
 
-    if (elSqlInput) {
-        elSqlInput.value = "";
-        elSqlInput.disabled = false;
-        elSqlInput.focus();
+    if (dom.sqlInput) {
+        dom.sqlInput.value = "";
+        dom.sqlInput.disabled = false;
+        dom.sqlInput.focus();
     }
 
-    if (elBtnExecutar) elBtnExecutar.disabled = false;
-    if (elBtnProximo) elBtnProximo.hidden = true;
-    if (elResultadoTabela) {
-        elResultadoTabela.innerHTML = "<p>Nenhum resultado disponível.</p>";
+    if (dom.btnExecutar) dom.btnExecutar.disabled = false;
+    if (dom.btnProximo) dom.btnProximo.hidden = true;
+    if (dom.resultadoTabela) {
+        dom.resultadoTabela.innerHTML = "<p>Nenhum resultado disponível.</p>";
     }
 
     ocultarDica();
@@ -305,16 +293,16 @@ function carregarDesafio(indice) {
 }
 
 function selecionarNivel(nivelDesejado) {
-    const primeiroIndiceDoNivel = desafios.findIndex((d) => d.nivel === nivelDesejado);
-    if (primeiroIndiceDoNivel !== -1) {
+    const idx = desafios.findIndex((d) => d.nivel === nivelDesejado);
+    if (idx !== -1) {
         resetarEstadoBanco();
-        carregarDesafio(primeiroIndiceDoNivel);
-        exibirFeedback(`Alternado para o Nível 0${nivelDesejado}.`, "info");
+        carregarDesafio(idx);
+        exibirFeedback(`Nível 0${nivelDesejado} selecionado.`, "info");
     }
 }
 
 function reiniciarDesafioAtual() {
-    exibirFeedback("Suas 3 tentativas acabaram. Reiniciando o desafio e restaurando os dados...", "erro");
+    exibirFeedback("Suas 3 tentativas acabaram. Reiniciando o desafio...", "erro");
     resetarEstadoBanco();
 
     setTimeout(() => {
@@ -334,7 +322,7 @@ function avancarDesafio() {
         carregarDesafio(proximoIndice);
 
         if (proximoNivel > nivelAnterior) {
-            exibirFeedback(`Nível 0${proximoNivel} (${INFO_NIVEIS[proximoNivel].nomeMissao}) desbloqueado!`, "sucesso");
+            exibirFeedback(`Nível 0${proximoNivel} (${NIVEIS_META[proximoNivel].missao}) desbloqueado!`, "sucesso");
         }
     } else {
         finalizarJogo();
@@ -343,9 +331,9 @@ function avancarDesafio() {
 
 function finalizarJogo() {
     desafioConcluido = true;
-    if (elBtnExecutar) elBtnExecutar.disabled = true;
-    if (elBtnProximo) elBtnProximo.hidden = true;
-    if (elSqlInput) elSqlInput.disabled = true;
+    if (dom.btnExecutar) dom.btnExecutar.disabled = true;
+    if (dom.btnProximo) dom.btnProximo.hidden = true;
+    if (dom.sqlInput) dom.sqlInput.disabled = true;
 
     exibirFeedback(
         "Sistema restaurado! Você concluiu todos os 12 desafios do SQL Burger.",
@@ -359,7 +347,7 @@ function finalizarJogo() {
 function executarQueryJogador() {
     if (!db || desafioConcluido) return;
 
-    const queryUsuario = elSqlInput ? elSqlInput.value.trim() : "";
+    const queryUsuario = dom.sqlInput ? dom.sqlInput.value.trim() : "";
 
     if (!queryUsuario) {
         exibirFeedback("Digite um comando SQL antes de executar.", "aviso");
@@ -369,24 +357,21 @@ function executarQueryJogador() {
     const desafioAtual = desafios[indiceDesafioAtual];
 
     try {
-        // Garante que uma eventual query anterior não deixe sujeira antes de avaliar o gabarito
         const resultadoUsuario = db.exec(queryUsuario);
         renderizarTabela(resultadoUsuario);
 
         resetarEstadoBanco();
         const resultadoEsperado = db.exec(desafioAtual.queryEsperada);
 
-        const acertou = compararResultadosSQL(resultadoUsuario, resultadoEsperado);
-
-        if (acertou) {
+        if (compararResultadosSQL(resultadoUsuario, resultadoEsperado)) {
             tratarAcerto(desafioAtual);
         } else {
             tratarErro("A consulta foi executada, mas o resultado não corresponde ao esperado.");
         }
     } catch (erroSQL) {
         resetarEstadoBanco();
-        if (elResultadoTabela) {
-            elResultadoTabela.innerHTML = `<p class="erro-sql">Erro SQL: ${escaparHTML(erroSQL.message)}</p>`;
+        if (dom.resultadoTabela) {
+            dom.resultadoTabela.innerHTML = `<p class="erro-sql">Erro SQL: ${escaparHTML(erroSQL.message)}</p>`;
         }
         tratarErro(`Erro de execução SQL: ${erroSQL.message}`);
     }
@@ -400,30 +385,22 @@ function compararResultadosSQL(resUsuario, resEsperado) {
         const tabelaUser = resUsuario[i];
         const tabelaEsp = resEsperado[i];
 
-        if (tabelaUser.columns.length !== tabelaEsp.columns.length) {
-            return false;
-        }
+        if (tabelaUser.columns.length !== tabelaEsp.columns.length) return false;
 
         for (let c = 0; c < tabelaEsp.columns.length; c++) {
             const colUser = String(tabelaUser.columns[c]).trim().toLowerCase();
             const colEsp = String(tabelaEsp.columns[c]).trim().toLowerCase();
-            if (colUser !== colEsp) {
-                return false;
-            }
+            if (colUser !== colEsp) return false;
         }
 
-        if (tabelaUser.values.length !== tabelaEsp.values.length) {
-            return false;
-        }
+        if (tabelaUser.values.length !== tabelaEsp.values.length) return false;
 
         for (let r = 0; r < tabelaEsp.values.length; r++) {
             const linhaUser = tabelaUser.values[r];
             const linhaEsp = tabelaEsp.values[r];
 
             for (let c = 0; c < linhaEsp.length; c++) {
-                if (!valoresIguais(linhaUser[c], linhaEsp[c])) {
-                    return false;
-                }
+                if (!valoresIguais(linhaUser[c], linhaEsp[c])) return false;
             }
         }
     }
@@ -446,12 +423,12 @@ function tratarAcerto(desafio) {
     desafioConcluido = true;
     exibirFeedback(`Consulta validada! Desafio "${desafio.titulo}" concluído.`, "sucesso");
 
-    if (elBtnExecutar) elBtnExecutar.disabled = true;
+    if (dom.btnExecutar) dom.btnExecutar.disabled = true;
 
     if (indiceDesafioAtual + 1 < desafios.length) {
-        if (elBtnProximo) {
-            elBtnProximo.hidden = false;
-            elBtnProximo.focus();
+        if (dom.btnProximo) {
+            dom.btnProximo.hidden = false;
+            dom.btnProximo.focus();
         } else {
             setTimeout(avancarDesafio, 1500);
         }
@@ -465,10 +442,7 @@ function tratarErro(motivo) {
     atualizarContadorTentativas();
 
     if (tentativasRestantes > 0) {
-        exibirFeedback(
-            `${motivo} Tentativas restantes: ${tentativasRestantes}.`,
-            "erro"
-        );
+        exibirFeedback(`${motivo} Tentativas restantes: ${tentativasRestantes}.`, "erro");
     } else {
         reiniciarDesafioAtual();
     }
@@ -478,10 +452,10 @@ function tratarErro(motivo) {
 // 7. RENDERIZAÇÃO DA TABELA, DICA E FEEDBACK VISUAL
 // ============================================================================
 function renderizarTabela(resultados) {
-    if (!elResultadoTabela) return;
+    if (!dom.resultadoTabela) return;
 
     if (!resultados || resultados.length === 0) {
-        elResultadoTabela.innerHTML = "<p>Comando executado. Nenhum registro retornado.</p>";
+        dom.resultadoTabela.innerHTML = "<p>Comando executado. Nenhum registro retornado.</p>";
         return;
     }
 
@@ -507,41 +481,43 @@ function renderizarTabela(resultados) {
     }
 
     html += "</tbody></table>";
-    elResultadoTabela.innerHTML = html;
+    dom.resultadoTabela.innerHTML = html;
 }
 
 function atualizarContadorTentativas() {
-    if (elTentativasRestantes) {
-        elTentativasRestantes.textContent = String(tentativasRestantes);
+    if (dom.tentativasRestantes) {
+        dom.tentativasRestantes.textContent = String(tentativasRestantes);
     }
 }
 
 function exibirFeedback(mensagem, tipo = "info") {
-    if (!elMensagemFeedback) return;
-    elMensagemFeedback.textContent = mensagem;
-    elMensagemFeedback.className = `feedback-message feedback-${tipo}`;
+    if (!dom.mensagemFeedback) return;
+    dom.mensagemFeedback.textContent = mensagem;
+    dom.mensagemFeedback.className = `feedback-message feedback-${tipo}`;
 }
 
 function exibirDica() {
-    if (!elAreaDica) return;
-    const dicaAtual = desafios[indiceDesafioAtual].dica;
-    elAreaDica.textContent = `Dica: ${dicaAtual}`;
-    elAreaDica.hidden = false;
+    if (!dom.areaDica) return;
+    const desafioAtual = desafios[indiceDesafioAtual];
+    if (!desafioAtual) return;
+
+    dom.areaDica.textContent = `Dica: ${desafioAtual.dica}`;
+    dom.areaDica.hidden = false;
+}
+
+function ocultarDica() {
+    if (!dom.areaDica) return;
+    dom.areaDica.hidden = true;
+    dom.areaDica.textContent = "";
 }
 
 function alternarDica() {
-    if (!elAreaDica) return;
-    if (elAreaDica.hidden) {
+    if (!dom.areaDica) return;
+    if (dom.areaDica.hidden) {
         exibirDica();
     } else {
         ocultarDica();
     }
-}
-
-function ocultarDica() {
-    if (!elAreaDica) return;
-    elAreaDica.hidden = true;
-    elAreaDica.textContent = "";
 }
 
 function escaparHTML(texto) {
@@ -554,51 +530,53 @@ function escaparHTML(texto) {
 // 8. CONTROLE DO MODAL DE REGRAS E EVENT LISTENERS
 // ============================================================================
 function abrirModalRegras() {
-    if (elModalRegras) {
-        elModalRegras.hidden = false;
+    if (dom.modalRegras) {
+        dom.modalRegras.hidden = false;
     }
 }
 
 function fecharModalRegras() {
-    if (elModalRegras) {
-        elModalRegras.hidden = true;
+    if (dom.modalRegras) {
+        dom.modalRegras.hidden = true;
     }
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-    if (elBtnExecutar) {
-        elBtnExecutar.addEventListener("click", executarQueryJogador);
+    mapearElementosDOM();
+
+    if (dom.btnExecutar) {
+        dom.btnExecutar.addEventListener("click", executarQueryJogador);
     }
 
-    if (elBtnProximo) {
-        elBtnProximo.addEventListener("click", avancarDesafio);
+    if (dom.btnProximo) {
+        dom.btnProximo.addEventListener("click", avancarDesafio);
     }
 
-    if (elBtnDica) {
-        elBtnDica.addEventListener("click", alternarDica);
+    if (dom.btnDica) {
+        dom.btnDica.addEventListener("click", alternarDica);
     }
 
-    if (elBtnAbrirRegras) {
-        elBtnAbrirRegras.addEventListener("click", abrirModalRegras);
+    if (dom.btnAbrirRegras) {
+        dom.btnAbrirRegras.addEventListener("click", abrirModalRegras);
     }
 
-    if (elBtnFecharRegras) {
-        elBtnFecharRegras.addEventListener("click", fecharModalRegras);
+    if (dom.btnFecharRegras) {
+        dom.btnFecharRegras.addEventListener("click", fecharModalRegras);
     }
 
-    if (elBtnConfirmarRegras) {
-        elBtnConfirmarRegras.addEventListener("click", fecharModalRegras);
+    if (dom.btnConfirmarRegras) {
+        dom.btnConfirmarRegras.addEventListener("click", fecharModalRegras);
     }
 
-    if (elModalRegras) {
-        elModalRegras.addEventListener("click", (evento) => {
-            if (evento.target === elModalRegras) {
+    if (dom.modalRegras) {
+        dom.modalRegras.addEventListener("click", (evento) => {
+            if (evento.target === dom.modalRegras) {
                 fecharModalRegras();
             }
         });
     }
 
-    elLevelCards.forEach((card) => {
+    dom.levelCards.forEach((card) => {
         card.addEventListener("click", () => {
             const nivel = Number(card.dataset.level);
             if (nivel) {
@@ -607,8 +585,8 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     });
 
-    if (elSqlInput) {
-        elSqlInput.addEventListener("keydown", (evento) => {
+    if (dom.sqlInput) {
+        dom.sqlInput.addEventListener("keydown", (evento) => {
             if ((evento.ctrlKey || evento.metaKey) && evento.key === "Enter") {
                 evento.preventDefault();
                 executarQueryJogador();
@@ -617,7 +595,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     document.addEventListener("keydown", (evento) => {
-        if (evento.key === "Escape" && elModalRegras && !elModalRegras.hidden) {
+        if (evento.key === "Escape" && dom.modalRegras && !dom.modalRegras.hidden) {
             fecharModalRegras();
         }
     });
