@@ -1,12 +1,3 @@
-/**
- * SQL Burger: O Bug do Sistema
- * Motor principal de execução SQLite via WebAssembly (SQL.js),
- * validação de resultados, sistema de tentativas e progressão de níveis.
- */
-
-// ============================================================================
-// 1. NÍVEIS, BANCO INICIAL E DESAFIOS
-// ============================================================================
 const NIVEIS_META = {
     1: { numero: "01", tag: "NÍVEL 01", missao: "RECUPERAÇÃO" },
     2: { numero: "02", tag: "NÍVEL 02", missao: "AUDITORIA" },
@@ -22,30 +13,38 @@ CREATE TABLE restaurantes (
 
 CREATE TABLE pedidos_novo (
     id_pedido INTEGER PRIMARY KEY,
-    id_restaurante INTEGER,
+    id_restaurante INTEGER NOT NULL,
     cliente TEXT NOT NULL,
     valor INTEGER NOT NULL
 );
 
 INSERT INTO restaurantes (id_restaurante, restaurante, categoria) VALUES
-    (1, 'Burger Byte', 'Hambúrguer'),
-    (2, 'Query Pizza', 'Pizzaria'),
-    (3, 'Join Tacos', 'Mexicana'),
-    (4, 'Null Shake', 'Sobremesas'),
-    (5, 'Index Grill', 'Hambúrguer');
+    (1, 'SQL Burger Matriz', 'Hamburgueria'),
+    (2, 'Byte Pizza', 'Pizzaria'),
+    (3, 'Query Sushi', 'Japonesa'),
+    (4, 'Chapa Quente', 'Hamburgueria'),
+    (5, 'Massa & Codigo', 'Italiana'),
+    (6, 'Taco Bug', 'Mexicana');
 
 INSERT INTO pedidos_novo (id_pedido, id_restaurante, cliente, valor) VALUES
-    (101, 1, 'Ana Silva', 45),
-    (102, 1, 'Bruno Costa', 80),
-    (103, 2, 'Carla Souza', 65),
-    (104, 3, 'Diego Lima', 30),
-    (105, 1, 'Elena Rocha', 95),
-    (106, 5, 'Fábio Melo', 55),
-    (107, 99, 'Cliente Órfão', 40);
+    (1, 1, 'Ana Silva', 42),
+    (2, 1, 'Bruno Costa', 85),
+    (3, 2, 'Carla Mendes', 110),
+    (4, 3, 'Diego Rocha', 145),
+    (5, 1, 'Ana Silva', 38),
+    (6, 4, 'Elena Dias', 29),
+    (7, 2, 'Felipe Lima', 95),
+    (8, 3, 'Gabriela Souza', 180),
+    (9, 5, 'Henrique Alves', 76),
+    (10, 1, 'Julia Martins', 64),
+    (11, 4, 'Bruno Costa', 35),
+    (12, 2, 'Lucas Ferreira', 125),
+    (13, 3, 'Carla Mendes', 160),
+    (14, 5, 'Mariana Castro', 58),
+    (15, 1, 'Pedro Oliveira', 90);
 `;
 
-const desafios = [
-    // --- NÍVEL 01: RECUPERAÇÃO ---
+const desafiosNivel1 = [
     {
         nivel: 1,
         id: 1,
@@ -53,125 +52,123 @@ const desafios = [
         conceito: "SELECT",
         enunciado: "O painel inicial apagou a lista de unidades. Recupere apenas o nome (restaurante) e a categoria de todos os restaurantes cadastrados.",
         queryEsperada: "SELECT restaurante, categoria FROM restaurantes;",
-        dica: "Use SELECT restaurante, categoria FROM restaurantes; para retornar apenas essas colunas."
+        dica: "Informe apenas as duas colunas desejadas separadas por vírgula após o comando de seleção."
     },
     {
         nivel: 1,
         id: 2,
-        titulo: "Filtro de Hambúrgueres",
+        titulo: "Filtro de Hamburguerias",
         conceito: "WHERE",
-        enunciado: "Localize os registros da tabela restaurantes cuja categoria seja exatamente 'Hambúrguer'. Exiba restaurante e categoria.",
-        queryEsperada: "SELECT restaurante, categoria FROM restaurantes WHERE categoria = 'Hambúrguer';",
-        dica: "Filtre textos usando aspas simples: WHERE categoria = 'Hambúrguer'."
+        enunciado: "Localize os registros da tabela restaurantes cuja categoria seja exatamente 'Hamburgueria'. Exiba restaurante e categoria.",
+        queryEsperada: "SELECT restaurante, categoria FROM restaurantes WHERE categoria = 'Hamburgueria';",
+        dica: "Aplique uma condição de igualdade sobre a coluna de categoria usando aspas simples."
     },
     {
         nivel: 1,
         id: 3,
         titulo: "Pedidos de Alto Valor",
-        conceito: "WHERE + ORDER BY",
-        enunciado: "Liste cliente e valor da tabela pedidos_novo para pedidos com valor maior ou igual a 50, ordenados do maior valor para o menor.",
-        queryEsperada: "SELECT cliente, valor FROM pedidos_novo WHERE valor >= 50 ORDER BY valor DESC;",
-        dica: "Use WHERE valor >= 50 e finalize com ORDER BY valor DESC."
+        conceito: "ORDER BY",
+        enunciado: "Liste cliente e valor da tabela pedidos_novo para pedidos com valor maior ou igual a 100, ordenados do maior valor para o menor.",
+        queryEsperada: "SELECT cliente, valor FROM pedidos_novo WHERE valor >= 100 ORDER BY valor DESC;",
+        dica: "Filtre os valores mínimos e utilize ordenação decrescente ao final da consulta."
     },
     {
         nivel: 1,
         id: 4,
         titulo: "Top 3 Maiores Pedidos",
-        conceito: "ORDER BY + LIMIT",
+        conceito: "LIMIT",
         enunciado: "Exiba id_pedido, cliente e valor dos 3 pedidos com maior valor na tabela pedidos_novo.",
         queryEsperada: "SELECT id_pedido, cliente, valor FROM pedidos_novo ORDER BY valor DESC LIMIT 3;",
-        dica: "Ordene por valor DESC e aplique LIMIT 3 no final."
-    },
+        dica: "Ordene do maior para o menor valor e restrinja a quantidade máxima de linhas retornadas."
+    }
+];
 
-    // --- NÍVEL 02: AUDITORIA ---
+const desafiosNivel2 = [
     {
         nivel: 2,
         id: 5,
-        titulo: "Contagem de Pedidos",
-        conceito: "COUNT",
-        enunciado: "Conte quantos registros existem na tabela pedidos_novo e nomeie a coluna resultante como total_pedidos.",
-        queryEsperada: "SELECT COUNT(*) AS total_pedidos FROM pedidos_novo;",
-        dica: "Utilize SELECT COUNT(*) AS total_pedidos FROM pedidos_novo;."
+        titulo: "Unidades por Categoria",
+        conceito: "GROUP BY",
+        enunciado: "A gerência precisa saber como a rede está distribuída. Exiba cada categoria de restaurante e a quantidade total de unidades cadastradas em cada uma (use o apelido total_unidades), em ordem alfabética de categoria.",
+        queryEsperada: "SELECT categoria, COUNT(*) AS total_unidades FROM restaurantes GROUP BY categoria ORDER BY categoria;",
+        dica: "Agrupe os registros pela coluna de categoria antes de contar quantas linhas pertencem a cada grupo."
     },
     {
         nivel: 2,
         id: 6,
-        titulo: "Volume por Restaurante",
-        conceito: "SUM + GROUP BY",
-        enunciado: "Calcule a soma de valor por id_restaurante na tabela pedidos_novo. Exiba id_restaurante e total_vendas.",
-        queryEsperada: "SELECT id_restaurante, SUM(valor) AS total_vendas FROM pedidos_novo GROUP BY id_restaurante;",
-        dica: "Combine SUM(valor) AS total_vendas com GROUP BY id_restaurante."
+        titulo: "Auditoria dos Pedidos",
+        conceito: "COUNT",
+        enunciado: "O sistema perdeu a informação sobre o volume total de vendas. Faça uma consulta que conte quantos pedidos estão registrados no banco de dados (use o apelido total_pedidos).",
+        queryEsperada: "SELECT COUNT(*) AS total_pedidos FROM pedidos_novo;",
+        dica: "Existe uma função de agregação específica para retornar a contagem total de linhas de uma tabela."
     },
     {
         nivel: 2,
         id: 7,
-        titulo: "Categorias em Destaque",
-        conceito: "GROUP BY + HAVING",
-        enunciado: "Liste categoria e a quantidade de restaurantes (qtd) apenas das categorias que possuem 2 ou mais restaurantes cadastrados.",
-        queryEsperada: "SELECT categoria, COUNT(*) AS qtd FROM restaurantes GROUP BY categoria HAVING COUNT(*) >= 2;",
-        dica: "Agrupe por categoria e filtre os grupos com HAVING COUNT(*) >= 2."
+        titulo: "Recuperação do Faturamento",
+        conceito: "SUM",
+        enunciado: "O fechamento de caixa exige o valor bruto arrecadado na noite. Some todos os valores registrados na tabela pedidos_novo (use o apelido faturamento_total).",
+        queryEsperada: "SELECT SUM(valor) AS faturamento_total FROM pedidos_novo;",
+        dica: "Aplique uma função de agregação numérica diretamente sobre a coluna que guarda o preço de cada pedido."
     },
     {
         nivel: 2,
         id: 8,
-        titulo: "Ticket Médio por Cliente",
-        conceito: "AVG + GROUP BY",
-        enunciado: "Calcule o valor médio dos pedidos (media_valor) para cada cliente na tabela pedidos_novo, ordenando por media_valor DESC.",
-        queryEsperada: "SELECT cliente, AVG(valor) AS media_valor FROM pedidos_novo GROUP BY cliente ORDER BY media_valor DESC;",
-        dica: "Use AVG(valor) AS media_valor, GROUP BY cliente e ORDER BY media_valor DESC."
-    },
+        titulo: "Cálculo do Ticket Médio",
+        conceito: "AVG",
+        enunciado: "Descubra qual foi o valor médio gasto por pedido na noite, arredondado para 2 casas decimais (use o apelido ticket_medio).",
+        queryEsperada: "SELECT ROUND(AVG(valor), 2) AS ticket_medio FROM pedidos_novo;",
+        dica: "Combine a função que calcula médias aritméticas com uma função de arredondamento."
+    }
+];
 
-    // --- NÍVEL 03: RESTAURAÇÃO ---
+const desafiosNivel3 = [
     {
         nivel: 3,
         id: 9,
-        titulo: "Pedidos com Nome da Loja",
-        conceito: "INNER JOIN",
-        enunciado: "Relacione pedidos_novo e restaurantes por id_restaurante para exibir id_pedido, cliente, restaurante e valor.",
-        queryEsperada: "SELECT pedidos_novo.id_pedido, pedidos_novo.cliente, restaurantes.restaurante, pedidos_novo.valor FROM pedidos_novo INNER JOIN restaurantes ON pedidos_novo.id_restaurante = restaurantes.id_restaurante;",
-        dica: "Faça INNER JOIN restaurantes ON pedidos_novo.id_restaurante = restaurantes.id_restaurante."
+        titulo: "Identificação dos Restaurantes",
+        conceito: "JOIN",
+        enunciado: "O relatório cruzado saiu do ar. Exiba o número do pedido (id_pedido), o nome do cliente e o nome do restaurante responsável por cada pedido realizado.",
+        queryEsperada: "SELECT pedidos_novo.id_pedido, pedidos_novo.cliente, restaurantes.restaurante FROM pedidos_novo JOIN restaurantes ON pedidos_novo.id_restaurante = restaurantes.id_restaurante;",
+        dica: "Conecte as duas tabelas usando a chave que aparece em ambas."
     },
     {
         nivel: 3,
         id: 10,
-        titulo: "Lojas Sem Pedidos",
-        conceito: "LEFT JOIN",
-        enunciado: "Liste o nome (restaurante) de todos os restaurantes que ainda não possuem nenhum pedido em pedidos_novo.",
-        queryEsperada: "SELECT restaurantes.restaurante FROM restaurantes LEFT JOIN pedidos_novo ON restaurantes.id_restaurante = pedidos_novo.id_restaurante WHERE pedidos_novo.id_pedido IS NULL;",
-        dica: "Use LEFT JOIN e filtre onde pedidos_novo.id_pedido IS NULL."
+        titulo: "Categorias Ativas na Noite",
+        conceito: "DISTINCT",
+        enunciado: "Nem toda categoria cadastrada teve movimento hoje. Liste, sem repetições e em ordem alfabética, apenas as categorias dos restaurantes que realmente receberam pedidos.",
+        queryEsperada: "SELECT DISTINCT restaurantes.categoria FROM restaurantes JOIN pedidos_novo ON restaurantes.id_restaurante = pedidos_novo.id_restaurante ORDER BY restaurantes.categoria;",
+        dica: "Cruze os restaurantes com os pedidos realizados e evite que a mesma categoria apareça várias vezes no resultado."
     },
     {
         nivel: 3,
         id: 11,
-        titulo: "Categorias Ativas em Pedidos",
-        conceito: "DISTINCT + JOIN",
-        enunciado: "Liste sem duplicidades (DISTINCT) a categoria dos restaurantes que já receberam pedidos na tabela pedidos_novo.",
-        queryEsperada: "SELECT DISTINCT restaurantes.categoria FROM restaurantes JOIN pedidos_novo ON restaurantes.id_restaurante = pedidos_novo.id_restaurante;",
-        dica: "Use SELECT DISTINCT restaurantes.categoria após o JOIN."
+        titulo: "Auditoria dos Grandes Faturamentos",
+        conceito: "HAVING",
+        enunciado: "Identifique os restaurantes com faturamento total igual ou superior a 300. Mostre o nome do restaurante e a soma de seus pedidos (use o apelido faturamento_total), do maior para o menor faturamento.",
+        queryEsperada: "SELECT restaurantes.restaurante, SUM(pedidos_novo.valor) AS faturamento_total FROM restaurantes JOIN pedidos_novo ON restaurantes.id_restaurante = pedidos_novo.id_restaurante GROUP BY restaurantes.restaurante HAVING SUM(pedidos_novo.valor) >= 300 ORDER BY faturamento_total DESC;",
+        dica: "Diferente do WHERE, existe uma cláusula própria para filtrar resultados depois que os valores já foram agrupados e somados."
     },
     {
         nivel: 3,
         id: 12,
-        titulo: "Restauração do Núcleo",
-        conceito: "SUBQUERY",
-        enunciado: "Para concluir a restauração, exiba cliente e valor dos pedidos em pedidos_novo com valor acima da média geral de valor.",
-        queryEsperada: "SELECT cliente, valor FROM pedidos_novo WHERE valor > (SELECT AVG(valor) FROM pedidos_novo);",
-        dica: "Compare valor com uma subconsulta: WHERE valor > (SELECT AVG(valor) FROM pedidos_novo)."
+        titulo: "Ranking de Volume por Unidade",
+        conceito: "ORDER BY",
+        enunciado: "Para fechar a auditoria administrativa, liste o nome de cada restaurante que teve vendas e o seu total de pedidos (use o apelido total_pedidos), ordenando do restaurante com mais pedidos para o com menos pedidos.",
+        queryEsperada: "SELECT restaurantes.restaurante, COUNT(pedidos_novo.id_pedido) AS total_pedidos FROM restaurantes JOIN pedidos_novo ON restaurantes.id_restaurante = pedidos_novo.id_restaurante GROUP BY restaurantes.restaurante ORDER BY total_pedidos DESC;",
+        dica: "Cruze as tabelas, agrupe por unidade para contar os pedidos e defina a ordenação decrescente no final."
     }
 ];
 
-// ============================================================================
-// 2. ESTADO GLOBAL DA APLICAÇÃO
-// ============================================================================
+const desafios = [...desafiosNivel1, ...desafiosNivel2, ...desafiosNivel3];
+
 let db = null;
 let sqlScriptInicial = SQL_SEED_INICIAL;
 let indiceDesafioAtual = 0;
 let tentativasRestantes = 3;
 let desafioConcluido = false;
 
-// ============================================================================
-// 3. REFERÊNCIAS DO DOM
-// ============================================================================
 const dom = {};
 
 function mapearElementosDOM() {
@@ -199,9 +196,6 @@ function mapearElementosDOM() {
     dom.btnConfirmarRegras = document.getElementById("btn-confirmar-regras");
 }
 
-// ============================================================================
-// 4. INICIALIZAÇÃO DO SQL.JS E BANCO DE DADOS
-// ============================================================================
 async function inicializarBancoDeDados() {
     try {
         exibirFeedback("Carregando motor SQLite e restaurando dados do sistema...", "info");
@@ -214,12 +208,11 @@ async function inicializarBancoDeDados() {
             const response = await fetch("database.sql", { cache: "no-store" });
             if (response.ok) {
                 const textoExterno = (await response.text()).trim();
-                if (textoExterno.length > 0) {
+                if (textoExterno.length > 0 && !textoExterno.includes("const ")) {
                     sqlScriptInicial = textoExterno;
                 }
             }
         } catch (_) {
-            // Usa SQL_SEED_INICIAL caso database.sql não exista
         }
 
         db = new SQL.Database();
@@ -227,7 +220,6 @@ async function inicializarBancoDeDados() {
 
         carregarDesafio(0);
     } catch (erro) {
-        console.error("Falha na inicialização:", erro);
         exibirFeedback(`Erro crítico ao iniciar o banco de dados: ${erro.message}`, "erro");
     }
 }
@@ -242,14 +234,10 @@ function resetarEstadoBanco() {
             });
         }
         db.run(sqlScriptInicial);
-    } catch (e) {
-        console.warn("Aviso ao resetar tabelas:", e);
+    } catch (_) {
     }
 }
 
-// ============================================================================
-// 5. GERENCIAMENTO DE DESAFIOS E PROGRESSÃO
-// ============================================================================
 function atualizarNivelUI(nivel) {
     const meta = NIVEIS_META[nivel] || NIVEIS_META[1];
 
@@ -341,9 +329,6 @@ function finalizarJogo() {
     );
 }
 
-// ============================================================================
-// 6. EXECUÇÃO E VALIDAÇÃO DE QUERIES SQL
-// ============================================================================
 function executarQueryJogador() {
     if (!db || desafioConcluido) return;
 
@@ -448,9 +433,6 @@ function tratarErro(motivo) {
     }
 }
 
-// ============================================================================
-// 7. RENDERIZAÇÃO DA TABELA, DICA E FEEDBACK VISUAL
-// ============================================================================
 function renderizarTabela(resultados) {
     if (!dom.resultadoTabela) return;
 
@@ -526,9 +508,6 @@ function escaparHTML(texto) {
     return div.innerHTML;
 }
 
-// ============================================================================
-// 8. CONTROLE DO MODAL DE REGRAS E EVENT LISTENERS
-// ============================================================================
 function abrirModalRegras() {
     if (dom.modalRegras) {
         dom.modalRegras.hidden = false;
@@ -588,17 +567,10 @@ document.addEventListener("DOMContentLoaded", () => {
     if (dom.sqlInput) {
         dom.sqlInput.addEventListener("keydown", (evento) => {
             if ((evento.ctrlKey || evento.metaKey) && evento.key === "Enter") {
-                evento.preventDefault();
                 executarQueryJogador();
             }
         });
     }
-
-    document.addEventListener("keydown", (evento) => {
-        if (evento.key === "Escape" && dom.modalRegras && !dom.modalRegras.hidden) {
-            fecharModalRegras();
-        }
-    });
 
     inicializarBancoDeDados();
 });

@@ -86,47 +86,46 @@ const desafiosNivel2 = [
     {
         nivel: 2,
         id: 5,
-        titulo: "Organização das Unidades",
+        titulo: "Unidades por Categoria",
         conceito: "GROUP BY",
-        enunciado: "O sistema precisa organizar os restaurantes de acordo com suas categorias. Faça uma consulta que mostre todas as categorias existentes, sem repeti-las.",
-        queryEsperada: `SELECT categoria
+        enunciado: "A gerência precisa saber como a rede está distribuída. Exiba cada categoria de restaurante e a quantidade total de unidades cadastradas em cada uma (use o apelido total_unidades), em ordem alfabética de categoria.",
+        queryEsperada: `SELECT categoria, COUNT(*) AS total_unidades
 FROM restaurantes
 GROUP BY categoria
 ORDER BY categoria;`,
-        dica: "Utilize GROUP BY para agrupar os registros que possuem a mesma categoria."
+        dica: "Agrupe os registros pela coluna de categoria antes de contar quantas linhas pertencem a cada grupo."
     },
     {
         nivel: 2,
         id: 6,
         titulo: "Auditoria dos Pedidos",
         conceito: "COUNT",
-        enunciado: "O sistema perdeu a informação sobre a quantidade total de pedidos realizados. Faça uma consulta que conte quantos pedidos estão registrados no banco de dados.",
+        enunciado: "O sistema perdeu a informação sobre o volume total de vendas. Faça uma consulta que conte quantos pedidos estão registrados no banco de dados (use o apelido total_pedidos).",
         queryEsperada: `SELECT COUNT(*) AS total_pedidos
 FROM pedidos_novo;`,
-        dica: "Utilize COUNT(*) para contar todos os registros de uma tabela."
+        dica: "Existe uma função de agregação específica para retornar a contagem total de linhas de uma tabela."
     },
     {
         nivel: 2,
         id: 7,
         titulo: "Recuperação do Faturamento",
         conceito: "SUM",
-        enunciado: "O sistema precisa recuperar o faturamento total dos pedidos registrados. Faça uma consulta que some todos os valores dos pedidos.",
+        enunciado: "O fechamento de caixa exige o valor bruto arrecadado na noite. Some todos os valores registrados na tabela pedidos_novo (use o apelido faturamento_total).",
         queryEsperada: `SELECT SUM(valor) AS faturamento_total
 FROM pedidos_novo;`,
-        dica: "Utilize SUM() para somar os valores de uma coluna."
+        dica: "Aplique uma função de agregação numérica diretamente sobre a coluna que guarda o preço de cada pedido."
     },
     {
         nivel: 2,
         id: 8,
         titulo: "Cálculo do Ticket Médio",
         conceito: "AVG",
-        enunciado: "O sistema precisa descobrir qual foi o valor médio dos pedidos realizados. Faça uma consulta que calcule a média dos valores registrados.",
+        enunciado: "Descubra qual foi o valor médio gasto por pedido na noite, arredondado para 2 casas decimais (use o apelido ticket_medio).",
         queryEsperada: `SELECT ROUND(AVG(valor), 2) AS ticket_medio
 FROM pedidos_novo;`,
-        dica: "Utilize AVG() para calcular a média dos valores. ROUND() pode ser usado para limitar as casas decimais."
+        dica: "Combine a função que calcula médias aritméticas com uma função de arredondamento."
     }
 ];
-
 
 const desafiosNivel3 = [
     {
@@ -134,7 +133,7 @@ const desafiosNivel3 = [
         id: 9,
         titulo: "Identificação dos Restaurantes",
         conceito: "JOIN",
-        enunciado: "O sistema perdeu a associação entre os pedidos e os nomes dos restaurantes. Faça uma consulta que mostre o número do pedido, o nome do cliente e o nome do restaurante responsável pelo pedido.",
+        enunciado: "O relatório cruzado saiu do ar. Exiba o número do pedido (id_pedido), o nome do cliente e o nome do restaurante responsável por cada pedido realizado.",
         queryEsperada: `SELECT
     pedidos_novo.id_pedido,
     pedidos_novo.cliente,
@@ -142,27 +141,27 @@ const desafiosNivel3 = [
 FROM pedidos_novo
 JOIN restaurantes
 ON pedidos_novo.id_restaurante = restaurantes.id_restaurante;`,
-        dica: "Utilize JOIN para relacionar as tabelas por meio da coluna id_restaurante."
+        dica: "Conecte as duas tabelas usando a chave que aparece em ambas."
     },
     {
         nivel: 3,
         id: 10,
-        titulo: "Restaurantes Sem Movimento",
-        conceito: "LEFT JOIN",
-        enunciado: "A equipe precisa identificar quais restaurantes ainda não receberam nenhum pedido. Faça uma consulta que mostre somente os restaurantes sem pedidos registrados.",
-        queryEsperada: `SELECT restaurantes.restaurante
+        titulo: "Categorias Ativas na Noite",
+        conceito: "DISTINCT",
+        enunciado: "Nem toda categoria cadastrada teve movimento hoje. Liste, sem repetições e em ordem alfabética, apenas as categorias dos restaurantes que realmente receberam pedidos.",
+        queryEsperada: `SELECT DISTINCT restaurantes.categoria
 FROM restaurantes
-LEFT JOIN pedidos_novo
+JOIN pedidos_novo
 ON restaurantes.id_restaurante = pedidos_novo.id_restaurante
-WHERE pedidos_novo.id_pedido IS NULL;`,
-        dica: "Utilize LEFT JOIN para manter todos os restaurantes na consulta e IS NULL para encontrar aqueles que não possuem pedidos relacionados."
+ORDER BY restaurantes.categoria;`,
+        dica: "Cruze os restaurantes com os pedidos realizados e evite que a mesma categoria apareça várias vezes no resultado."
     },
     {
         nivel: 3,
         id: 11,
         titulo: "Auditoria dos Grandes Faturamentos",
         conceito: "HAVING",
-        enunciado: "O sistema precisa identificar os restaurantes que possuem faturamento total igual ou superior a R$ 300. Faça uma consulta que mostre o nome do restaurante e a soma dos valores de seus pedidos, exibindo somente aqueles que atingiram esse valor.",
+        enunciado: "Identifique os restaurantes com faturamento total igual ou superior a 300. Mostre o nome do restaurante e a soma de seus pedidos (use o apelido faturamento_total), do maior para o menor faturamento.",
         queryEsperada: `SELECT
     restaurantes.restaurante,
     SUM(pedidos_novo.valor) AS faturamento_total
@@ -172,17 +171,22 @@ ON restaurantes.id_restaurante = pedidos_novo.id_restaurante
 GROUP BY restaurantes.restaurante
 HAVING SUM(pedidos_novo.valor) >= 300
 ORDER BY faturamento_total DESC;`,
-        dica: "Utilize GROUP BY para agrupar os restaurantes e HAVING para filtrar os resultados depois da soma."
+        dica: "Diferente do WHERE, existe uma cláusula própria para filtrar resultados depois que os valores já foram agrupados e somados."
     },
     {
         nivel: 3,
         id: 12,
-        titulo: "Recuperação das Categorias",
-        conceito: "DISTINCT",
-        enunciado: "O sistema precisa recuperar uma lista de todas as categorias de restaurantes cadastradas, sem apresentar categorias repetidas. Faça uma consulta que retorne apenas os valores únicos.",
-        queryEsperada: `SELECT DISTINCT categoria
+        titulo: "Ranking de Volume por Unidade",
+        conceito: "ORDER BY",
+        enunciado: "Para fechar a auditoria administrativa, liste o nome de cada restaurante que teve vendas e o seu total de pedidos (use o apelido total_pedidos), ordenando do restaurante com mais pedidos para o com menos pedidos.",
+        queryEsperada: `SELECT
+    restaurantes.restaurante,
+    COUNT(pedidos_novo.id_pedido) AS total_pedidos
 FROM restaurantes
-ORDER BY categoria;`,
-        dica: "Utilize DISTINCT para eliminar valores duplicados do resultado."
+JOIN pedidos_novo
+ON restaurantes.id_restaurante = pedidos_novo.id_restaurante
+GROUP BY restaurantes.restaurante
+ORDER BY total_pedidos DESC;`,
+        dica: "Cruze as tabelas, agrupe por unidade para contar os pedidos e defina a ordenação decrescente no final."
     }
 ];
