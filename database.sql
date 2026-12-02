@@ -80,3 +80,109 @@ const desafiosNivel1 = [
     dica: "Primeiro garanta a ordem correta dos valores e depois restrinja a quantidade de linhas retornadas."
   }
 ];
+
+
+const desafiosNivel2 = [
+    {
+        nivel: 2,
+        id: 5,
+        titulo: "Organização das Unidades",
+        conceito: "GROUP BY",
+        enunciado: "O sistema precisa organizar os restaurantes de acordo com suas categorias. Faça uma consulta que mostre todas as categorias existentes, sem repeti-las.",
+        queryEsperada: `SELECT categoria
+FROM restaurantes
+GROUP BY categoria
+ORDER BY categoria;`,
+        dica: "Utilize GROUP BY para agrupar os registros que possuem a mesma categoria."
+    },
+    {
+        nivel: 2,
+        id: 6,
+        titulo: "Auditoria dos Pedidos",
+        conceito: "COUNT",
+        enunciado: "O sistema perdeu a informação sobre a quantidade total de pedidos realizados. Faça uma consulta que conte quantos pedidos estão registrados no banco de dados.",
+        queryEsperada: `SELECT COUNT(*) AS total_pedidos
+FROM pedidos_novo;`,
+        dica: "Utilize COUNT(*) para contar todos os registros de uma tabela."
+    },
+    {
+        nivel: 2,
+        id: 7,
+        titulo: "Recuperação do Faturamento",
+        conceito: "SUM",
+        enunciado: "O sistema precisa recuperar o faturamento total dos pedidos registrados. Faça uma consulta que some todos os valores dos pedidos.",
+        queryEsperada: `SELECT SUM(valor) AS faturamento_total
+FROM pedidos_novo;`,
+        dica: "Utilize SUM() para somar os valores de uma coluna."
+    },
+    {
+        nivel: 2,
+        id: 8,
+        titulo: "Cálculo do Ticket Médio",
+        conceito: "AVG",
+        enunciado: "O sistema precisa descobrir qual foi o valor médio dos pedidos realizados. Faça uma consulta que calcule a média dos valores registrados.",
+        queryEsperada: `SELECT ROUND(AVG(valor), 2) AS ticket_medio
+FROM pedidos_novo;`,
+        dica: "Utilize AVG() para calcular a média dos valores. ROUND() pode ser usado para limitar as casas decimais."
+    }
+];
+
+
+const desafiosNivel3 = [
+    {
+        nivel: 3,
+        id: 9,
+        titulo: "Identificação dos Restaurantes",
+        conceito: "JOIN",
+        enunciado: "O sistema perdeu a associação entre os pedidos e os nomes dos restaurantes. Faça uma consulta que mostre o número do pedido, o nome do cliente e o nome do restaurante responsável pelo pedido.",
+        queryEsperada: `SELECT
+    pedidos_novo.id_pedido,
+    pedidos_novo.cliente,
+    restaurantes.restaurante
+FROM pedidos_novo
+JOIN restaurantes
+ON pedidos_novo.id_restaurante = restaurantes.id_restaurante;`,
+        dica: "Utilize JOIN para relacionar as tabelas por meio da coluna id_restaurante."
+    },
+    {
+        nivel: 3,
+        id: 10,
+        titulo: "Restaurantes Sem Movimento",
+        conceito: "LEFT JOIN",
+        enunciado: "A equipe precisa identificar quais restaurantes ainda não receberam nenhum pedido. Faça uma consulta que mostre somente os restaurantes sem pedidos registrados.",
+        queryEsperada: `SELECT restaurantes.restaurante
+FROM restaurantes
+LEFT JOIN pedidos_novo
+ON restaurantes.id_restaurante = pedidos_novo.id_restaurante
+WHERE pedidos_novo.id_pedido IS NULL;`,
+        dica: "Utilize LEFT JOIN para manter todos os restaurantes na consulta e IS NULL para encontrar aqueles que não possuem pedidos relacionados."
+    },
+    {
+        nivel: 3,
+        id: 11,
+        titulo: "Auditoria dos Grandes Faturamentos",
+        conceito: "HAVING",
+        enunciado: "O sistema precisa identificar os restaurantes que possuem faturamento total igual ou superior a R$ 300. Faça uma consulta que mostre o nome do restaurante e a soma dos valores de seus pedidos, exibindo somente aqueles que atingiram esse valor.",
+        queryEsperada: `SELECT
+    restaurantes.restaurante,
+    SUM(pedidos_novo.valor) AS faturamento_total
+FROM restaurantes
+JOIN pedidos_novo
+ON restaurantes.id_restaurante = pedidos_novo.id_restaurante
+GROUP BY restaurantes.restaurante
+HAVING SUM(pedidos_novo.valor) >= 300
+ORDER BY faturamento_total DESC;`,
+        dica: "Utilize GROUP BY para agrupar os restaurantes e HAVING para filtrar os resultados depois da soma."
+    },
+    {
+        nivel: 3,
+        id: 12,
+        titulo: "Recuperação das Categorias",
+        conceito: "DISTINCT",
+        enunciado: "O sistema precisa recuperar uma lista de todas as categorias de restaurantes cadastradas, sem apresentar categorias repetidas. Faça uma consulta que retorne apenas os valores únicos.",
+        queryEsperada: `SELECT DISTINCT categoria
+FROM restaurantes
+ORDER BY categoria;`,
+        dica: "Utilize DISTINCT para eliminar valores duplicados do resultado."
+    }
+];
