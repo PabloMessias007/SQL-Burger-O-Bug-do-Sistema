@@ -1,4 +1,310 @@
-<<<<<<< HEAD
-=======
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQL Burger | O Bug do Sistema</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
+    <script src="script.js" defer></script>
+</head>
+<body>
 
->>>>>>> 5826f7d2b0c2a36aae8929e689eacf16da06ef4b
+    <div class="game-container">
+
+        <aside class="sidebar">
+
+            <div class="logo">
+                <span class="logo-icon">🍔</span>
+                <div>
+                    <h1>SQL BURGER</h1>
+                    <span>O BUG DO SISTEMA</span>
+                </div>
+            </div>
+
+            <div class="status-box">
+                <span class="status-indicator"></span>
+                SISTEMA EM EMERGÊNCIA
+            </div>
+
+            <div class="sidebar-section">
+                <h3>PROGRESSO</h3>
+
+                <div class="level-card active">
+                    <span class="level-number">01</span>
+                    <div>
+                        <strong>Recuperação</strong>
+                        <small>SELECT, WHERE, ORDER BY, LIMIT</small>
+                    </div>
+                </div>
+
+                <div class="level-card">
+                    <span class="level-number">02</span>
+                    <div>
+                        <strong>Auditoria</strong>
+                        <small>Consultas e agregações</small>
+                    </div>
+                </div>
+
+                <div class="level-card">
+                    <span class="level-number">03</span>
+                    <div>
+                        <strong>Restauração</strong>
+                        <small>Relacionamentos e filtros</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <h3>ESTRUTURA DO BANCO</h3>
+
+                <div class="database-card">
+                    <div class="database-title">
+                        <span>▤</span>
+                        <strong>restaurantes</strong>
+                    </div>
+                    <ul>
+                        <li>🔑 id_restaurante <small>INTEGER</small></li>
+                        <li>▤ restaurante <small>TEXT</small></li>
+                        <li>▤ categoria <small>TEXT</small></li>
+                    </ul>
+                </div>
+
+                <div class="database-card">
+                    <div class="database-title">
+                        <span>▤</span>
+                        <strong>pedidos_novo</strong>
+                    </div>
+                    <ul>
+                        <li>🔑 id_pedido <small>INTEGER</small></li>
+                        <li>🔗 id_restaurante <small>INTEGER</small></li>
+                        <li>▤ cliente <small>TEXT</small></li>
+                        <li>▤ valor <small>INTEGER</small></li>
+                    </ul>
+                </div>
+            </div>
+
+            <button id="btn-abrir-regras" class="rules-button">
+                MANUAL DE REGRAS
+            </button>
+
+        </aside>
+
+        <main class="main-content">
+
+            <header class="topbar">
+                <div>
+                    <span class="system-label">SQL BURGER NETWORK / TERMINAL</span>
+                    <h2>Central de Operações</h2>
+                </div>
+
+                <div class="player-status">
+                    <span class="status-indicator"></span>
+                    ANALISTA CONECTADO
+                </div>
+            </header>
+
+            <section class="alert-banner">
+                <div class="alert-icon">!</div>
+                <div>
+                    <strong>FALHA CRÍTICA DETECTADA</strong>
+                    <p>O sistema perdeu acesso aos relatórios. Execute consultas SQL para recuperar os dados.</p>
+                </div>
+            </section>
+
+            <section class="game-status">
+
+                <div class="status-item">
+                    <span>NÍVEL ATUAL</span>
+                    <strong id="nivel-atual">01</strong>
+                </div>
+
+                <div class="status-item">
+                    <span>TENTATIVAS RESTANTES</span>
+                    <strong id="tentativas-restantes">3</strong>
+                </div>
+
+                <div class="status-item">
+                    <span>MISSÃO</span>
+                    <strong>RECUPERAÇÃO</strong>
+                </div>
+
+            </section>
+
+            <section class="challenge-section">
+
+                <div class="section-heading">
+                    <span>MISSÃO ATUAL</span>
+                    <span class="mission-tag">NÍVEL 01</span>
+                </div>
+
+                <div class="challenge-card">
+
+                    <div class="challenge-header">
+                        <span class="challenge-category">DESAFIO SQL</span>
+                        <span class="challenge-concept" id="conceito-desafio">SELECT</span>
+                    </div>
+
+                    <h2 id="titulo-desafio">Catálogo de Parceiros</h2>
+
+                    <p id="enunciado-desafio">
+                        O painel inicial apagou a lista de unidades.
+                        Recupere apenas o nome (restaurante) e a categoria
+                        de todos os restaurantes cadastrados.
+                    </p>
+
+                </div>
+
+            </section>
+
+            <section class="editor-section">
+
+                <div class="editor-header">
+                    <div>
+                        <span class="terminal-icon">⌘</span>
+                        <strong>TERMINAL SQL</strong>
+                    </div>
+                    <span class="terminal-status">SQLITE DATABASE</span>
+                </div>
+
+                <div class="editor-content">
+                    <div class="code-line">
+                        <span class="line-number">01</span>
+                        <span class="code-prompt">SQL &gt;</span>
+                    </div>
+
+                    <textarea
+                        id="sql-input"
+                        placeholder="Digite seu comando SQL aqui..."
+                        spellcheck="false"
+                    ></textarea>
+
+                    <div class="editor-actions">
+                        <button id="btn-dica" class="hint-button">
+                            VER DICA
+                        </button>
+
+                        <button id="btn-executar" class="execute-button">
+                            EXECUTAR CONSULTA →
+                        </button>
+                    </div>
+
+                    <div id="area-dica" class="hint-area" hidden></div>
+
+                </div>
+
+            </section>
+
+            <section class="feedback-section">
+                <div class="section-heading">
+                    <span>RETORNO DO SISTEMA</span>
+                </div>
+
+                <div id="mensagem-feedback" class="feedback-message">
+                    Aguardando execução do comando SQL...
+                </div>
+
+                <div class="result-container">
+                    <div class="result-header">
+                        <strong>RESULTADO DA CONSULTA</strong>
+                        <span>OUTPUT</span>
+                    </div>
+
+                    <div id="resultado-tabela" class="result-table">
+                        <p>Nenhum resultado disponível.</p>
+                    </div>
+                </div>
+
+                <div class="next-action">
+                    <button id="btn-proximo" class="next-button" hidden>
+                        PRÓXIMO DESAFIO →
+                    </button>
+                </div>
+
+            </section>
+
+            <footer class="game-footer">
+                SQL BURGER NETWORK © 2026
+                <span>RECUPERE O SISTEMA. RESTAURE A OPERAÇÃO.</span>
+            </footer>
+
+        </main>
+
+    </div>
+
+    <div id="modal-regras" class="modal-overlay" hidden>
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <div>
+                    <span>SQL BURGER NETWORK</span>
+                    <h2>Manual de Operações</h2>
+                </div>
+
+                <button id="btn-fechar-regras" class="close-button">
+                    ×
+                </button>
+            </div>
+
+            <div class="modal-body">
+
+                <section>
+                    <h3>OBJETIVO</h3>
+                    <p>
+                        Recuperar os relatórios e restaurar o funcionamento
+                        do sistema SQL Burger resolvendo desafios com comandos SQL.
+                    </p>
+                </section>
+
+                <section>
+                    <h3>COMO JOGAR</h3>
+                    <p>
+                        Leia o desafio apresentado, observe as tabelas disponíveis,
+                        escreva seu comando SQL no terminal e clique em executar.
+                    </p>
+                </section>
+
+                <section>
+                    <h3>PROGRESSÃO</h3>
+                    <p>
+                        O jogo possui três níveis sequenciais. Cada nível apresenta
+                        novos conceitos SQL e desafios que precisam ser resolvidos
+                        para avançar.
+                    </p>
+                    <ul>
+                        <li><strong>Nível 1:</strong> SELECT, WHERE, ORDER BY e LIMIT.</li>
+                        <li><strong>Nível 2:</strong> GROUP BY, COUNT, SUM e AVG.</li>
+                        <li><strong>Nível 3:</strong> INNER JOIN, LEFT JOIN, HAVING e DISTINCT.</li>
+                    </ul>
+                </section>
+
+                <section>
+                    <h3>TENTATIVAS</h3>
+                    <p>
+                        Você possui três tentativas por desafio. Em caso de erro,
+                        o sistema apresentará uma mensagem e uma dica para ajudar.
+                        Se as tentativas acabarem, será necessário tentar novamente.
+                    </p>
+                </section>
+
+                <section>
+                    <h3>JOGADORES</h3>
+                    <p>O jogo foi desenvolvido para um jogador por vez.</p>
+                </section>
+
+            </div>
+
+            <div class="modal-footer">
+                <button id="btn-fechar-regras" class="modal-confirm-button">
+                    ENTENDI, VAMOS JOGAR!
+                </button>
+            </div>
+
+        </div>
+
+    </div>
+
+</body>
+</html>
+
