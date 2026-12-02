@@ -1,26 +1,448 @@
+@import url('https://googleapis.com');
+
+:root {
+    --bg-dark: #070b14;
+    --bg-panel: #0f1626;
+    --bg-card: #162036;
+    --bg-card-hover: #1c2944;
+    --border-color: rgba(148, 163, 184, 0.14);
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --accent-neon: #10b981;
+    --accent-neon-hover: #059669;
+    --accent-neon-soft: rgba(16, 185, 129, 0.12);
+    --accent-glow: rgba(16, 185, 129, 0.35);
+    --danger: #ef4444;
+    --danger-soft: rgba(239, 68, 68, 0.12);
+    --danger-text: #fca5a5;
+    --warning: #f59e0b;
+    --warning-soft: rgba(245, 158, 11, 0.12);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
 [hidden] {
-  display: none !important;
+    display: none !important;
 }
 
-#mensagem-feedback.sucesso {
-  background-color: var(--accent-neon-soft);
-  border-color: var(--accent-neon);
-  color: #a7f3d0;
+body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: var(--bg-dark);
+    background-image: 
+        radial-gradient(circle at 15% 15%, rgba(16, 185, 129, 0.06) 0%, transparent 40%),
+        radial-gradient(circle at 85% 85%, rgba(59, 130, 246, 0.05) 0%, transparent 40%);
+    color: var(--text-main);
+    line-height: 1.6;
+    min-height: 100vh;
 }
 
-#mensagem-feedback.erro {
-  background-color: var(--danger-soft);
-  border-color: var(--danger);
-  color: var(--danger-text);
+.game-container {
+    display: flex;
+    min-height: 100vh;
 }
 
-#btn-confirmar-regras {
-  background-color: var(--accent-neon);
-  color: #052e16;
-  border-color: #34d399;
+/* SIDEBAR */
+.sidebar {
+    width: 310px;
+    background-color: var(--bg-panel);
+    border-right: 1px solid var(--border-color);
+    padding: 1.75rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.3);
 }
 
-#btn-confirmar-regras:hover {
-  background-color: var(--accent-neon-hover);
-  color: #ffffff;
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
 }
+
+.logo-icon {
+    font-size: 2.2rem;
+    background: var(--bg-card);
+    padding: 0.4rem 0.6rem;
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+.logo h1 {
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: var(--text-main);
+    letter-spacing: 0.5px;
+    line-height: 1.2;
+}
+
+.logo span {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--accent-neon);
+    letter-spacing: 1.5px;
+    font-weight: 600;
+}
+
+.status-box {
+    background: linear-gradient(90deg, var(--danger-soft), rgba(239, 68, 68, 0.04));
+    border: 1px solid rgba(239, 68, 68, 0.4);
+    color: var(--danger-text);
+    padding: 0.65rem 0.9rem;
+    border-radius: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    letter-spacing: 0.5px;
+}
+
+.status-indicator {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: currentColor;
+    box-shadow: 0 0 8px currentColor;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.85); }
+}
+
+.sidebar-section h3 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    letter-spacing: 1.5px;
+    margin-bottom: 0.85rem;
+    text-transform: uppercase;
+}
+
+.level-card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    padding: 0.85rem 1rem;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    margin-bottom: 0.6rem;
+    opacity: 0.55;
+    transition: all 0.25s ease;
+}
+
+.level-card.active {
+    background: linear-gradient(135deg, var(--bg-card), rgba(16, 185, 129, 0.08));
+    border-color: var(--accent-neon);
+    opacity: 1;
+    box-shadow: 0 4px 15px rgba(16, 185, 129, 0.1);
+}
+
+.level-number {
+    font-weight: 700;
+    color: var(--accent-neon);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.15rem;
+    background: var(--accent-neon-soft);
+    padding: 0.3rem 0.55rem;
+    border-radius: 6px;
+}
+
+.level-card strong {
+    display: block;
+    font-size: 0.92rem;
+    color: var(--text-main);
+}
+
+.level-card small {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    display: block;
+}
+
+.database-card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 0.85rem 1rem;
+    margin-bottom: 0.75rem;
+    transition: border-color 0.2s;
+}
+
+.database-card:hover {
+    border-color: rgba(16, 185, 129, 0.4);
+}
+
+.database-title {
+    color: var(--accent-neon);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+    margin-bottom: 0.6rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.database-card ul {
+    list-style: none;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+}
+
+.database-card li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.25rem 0;
+    color: var(--text-main);
+}
+
+.database-card small {
+    color: var(--text-muted);
+    font-size: 0.7rem;
+    background: rgba(0, 0, 0, 0.25);
+    padding: 0.1rem 0.4rem;
+    border-radius: 4px;
+}
+
+.rules-button {
+    margin-top: auto;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+    padding: 0.85rem;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    transition: all 0.2s ease;
+}
+
+.rules-button:hover {
+    border-color: var(--accent-neon);
+    color: var(--accent-neon);
+    background: var(--accent-neon-soft);
+    transform: translateY(-1px);
+}
+
+/* MAIN CONTENT */
+.main-content {
+    flex: 1;
+    padding: 2rem 2.5rem;
+    max-width: 1050px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 1.25rem;
+}
+
+.system-label {
+    font-size: 0.72rem;
+    color: var(--accent-neon);
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 1px;
+}
+
+.topbar h2 {
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin-top: 0.15rem;
+}
+
+.player-status {
+    background: var(--accent-neon-soft);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    padding: 0.45rem 0.85rem;
+    border-radius: 20px;
+    color: var(--accent-neon);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.alert-banner {
+    background: linear-gradient(90deg, var(--danger-soft), rgba(15, 22, 38, 0.8));
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    border-left: 4px solid var(--danger);
+    padding: 1rem 1.25rem;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.alert-icon {
+    background-color: var(--danger);
+    color: white;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    flex-shrink: 0;
+    box-shadow: 0 0 12px rgba(239, 68, 68, 0.5);
+}
+
+.alert-banner strong {
+    color: var(--danger-text);
+    font-size: 0.9rem;
+    letter-spacing: 0.5px;
+}
+
+.alert-banner p {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+}
+
+.game-status {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+}
+
+.status-item {
+    background-color: var(--bg-panel);
+    border: 1px solid var(--border-color);
+    padding: 1.1rem 1.25rem;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.status-item span {
+    display: block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    margin-bottom: 0.25rem;
+}
+
+.status-item strong {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.35rem;
+    color: var(--accent-neon);
+}
+
+/* CHALLENGE & EDITOR */
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-bottom: 0.6rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+}
+
+.mission-tag {
+    background: var(--bg-card);
+    padding: 0.2rem 0.6rem;
+    border-radius: 4px;
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+}
+
+.challenge-card, .editor-section, .result-container {
+    background-color: var(--bg-panel);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+
+.challenge-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.75rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+}
+
+.challenge-category {
+    color: var(--text-muted);
+}
+
+.challenge-concept {
+    background-color: var(--accent-neon-soft);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    color: var(--accent-neon);
+    padding: 0.25rem 0.65rem;
+    border-radius: 6px;
+    font-weight: 700;
+}
+
+.challenge-card h2 {
+    font-size: 1.35rem;
+    margin-bottom: 0.5rem;
+    color: var(--text-main);
+}
+
+.challenge-card p {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+}
+
+.editor-header, .result-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-bottom: 1rem;
+    padding-bottom: 0.65rem;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.terminal-icon {
+    color: var(--accent-neon);
+    margin-right: 0.4rem;
+}
+
+.code-line {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--accent-neon);
+    margin-bottom: 0.5rem;
+    display: flex;
+    gap: 0.75rem;
+}
+
+.line-number {
+    color: var(--text-muted);
+    opacity: 0.5;
+}
+
+textarea#sql-input {
+    width: 100%;
+    min-height: 120px;
+    background-color: #050810;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
