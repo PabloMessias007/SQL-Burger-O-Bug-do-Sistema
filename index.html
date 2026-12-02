@@ -30,7 +30,7 @@
             <div class="sidebar-section">
                 <h3>PROGRESSO</h3>
 
-                <div class="level-card active">
+                <div class="level-card active" data-level="1">
                     <span class="level-number">01</span>
                     <div>
                         <strong>Recuperação</strong>
@@ -38,7 +38,7 @@
                     </div>
                 </div>
 
-                <div class="level-card">
+                <div class="level-card" data-level="2">
                     <span class="level-number">02</span>
                     <div>
                         <strong>Auditoria</strong>
@@ -46,7 +46,7 @@
                     </div>
                 </div>
 
-                <div class="level-card">
+                <div class="level-card" data-level="3">
                     <span class="level-number">03</span>
                     <div>
                         <strong>Restauração</strong>
@@ -84,7 +84,7 @@
                 </div>
             </div>
 
-            <button id="btn-abrir-regras" class="rules-button">
+            <button type="button" id="btn-abrir-regras" class="rules-button">
                 MANUAL DE REGRAS
             </button>
 
@@ -126,7 +126,7 @@
 
                 <div class="status-item">
                     <span>MISSÃO</span>
-                    <strong>RECUPERAÇÃO</strong>
+                    <strong id="nome-missao">RECUPERAÇÃO</strong>
                 </div>
 
             </section>
@@ -135,7 +135,7 @@
 
                 <div class="section-heading">
                     <span>MISSÃO ATUAL</span>
-                    <span class="mission-tag">NÍVEL 01</span>
+                    <span class="mission-tag" id="tag-missao">NÍVEL 01</span>
                 </div>
 
                 <div class="challenge-card">
@@ -175,16 +175,16 @@
 
                     <textarea
                         id="sql-input"
-                        placeholder="Digite seu comando SQL aqui..."
+                        placeholder="Digite seu comando SQL aqui... (Ex: SELECT restaurante, categoria FROM restaurantes;)"
                         spellcheck="false"
                     ></textarea>
 
                     <div class="editor-actions">
-                        <button id="btn-dica" class="hint-button">
+                        <button type="button" id="btn-dica" class="hint-button">
                             VER DICA
                         </button>
 
-                        <button id="btn-executar" class="execute-button">
+                        <button type="button" id="btn-executar" class="execute-button">
                             EXECUTAR CONSULTA →
                         </button>
                     </div>
@@ -216,7 +216,7 @@
                 </div>
 
                 <div class="next-action">
-                    <button id="btn-proximo" class="next-button" hidden>
+                    <button type="button" id="btn-proximo" class="next-button" hidden>
                         PRÓXIMO DESAFIO →
                     </button>
                 </div>
@@ -232,17 +232,17 @@
 
     </div>
 
-    <div id="modal-regras" class="modal-overlay" hidden>
+    <div id="modal-regras" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-regras" hidden>
 
         <div class="modal-content">
 
             <div class="modal-header">
                 <div>
                     <span>SQL BURGER NETWORK</span>
-                    <h2>Manual de Operações</h2>
+                    <h2 id="titulo-modal-regras">Manual de Operações</h2>
                 </div>
 
-                <button id="btn-fechar-regras" class="close-button">
+                <button type="button" id="btn-fechar-regras" class="close-button" aria-label="Fechar manual">
                     ×
                 </button>
             </div>
@@ -296,7 +296,7 @@
             </div>
 
             <div class="modal-footer">
-                <button id="btn-fechar-regras" class="modal-confirm-button">
+                <button type="button" id="btn-confirmar-regras" class="modal-confirm-button">
                     ENTENDI, VAMOS JOGAR!
                 </button>
             </div>
