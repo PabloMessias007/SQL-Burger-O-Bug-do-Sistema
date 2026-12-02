@@ -163,11 +163,15 @@ const desafiosNivel3 = [
 
 const desafios = [...desafiosNivel1, ...desafiosNivel2, ...desafiosNivel3];
 
+const TENTATIVAS_MAXIMAS = 3;
+const desafiosConcluidos = new Set();
+
 let db = null;
 let sqlScriptInicial = SQL_SEED_INICIAL;
 let indiceDesafioAtual = 0;
-let tentativasRestantes = 3;
+let tentativasRestantes = TENTATIVAS_MAXIMAS;
 let desafioConcluido = false;
+let maiorNivelDesbloqueado = 1;
 
 const dom = {};
 
@@ -238,6 +242,11 @@ function resetarEstadoBanco() {
     }
 }
 
+function nivelEstaConcluido(nivel) {
+    const desafiosDoNivel = desafios.filter((d) => d.nivel === nivel);
+    return desafiosDoNivel.length > 0 && desafiosDoNivel.every((d) => desafiosConcluidos.has(d.id));
+}
+
 function atualizarNivelUI(nivel) {
     const meta = NIVEIS_META[nivel] || NIVEIS_META[1];
 
@@ -246,146 +255,168 @@ function atualizarNivelUI(nivel) {
     if (dom.tagMissao) dom.tagMissao.textContent = meta.tag;
 
     dom.levelCards.forEach((card) => {
-        card.classList.toggle("active", Number(card.dataset.level) === nivel);
+        const nivelCard = Number(card.dataset.level);
+        const desbloqueado = nivelCard <= maiorNivelDesbloqueado;
+
+        card.classList.toggle("active", nivelCard === nivel);
+        card.classList.toggle("locked", !desbloqueado);
+        card.setAttribute("aria-disabled", String(!desbloqueado));
+        card.title = desbloqueado
+            ? `Nível 0${nivelCard} liberado`
+            : `Bloqueado: conclua todos os desafios do Nível 0${nivelCard - 1} na ordem`;
+
+        let avisoCard = card.querySelector(".card-lock-reason");
+        if (!desbloqueado) {
+            if (!avisoCard) {
+                avisoCard = document.createElement("small");
+                avisoCard.className = "card-lock-reason";
+                const alvoTexto = card.querySelector("div") || card;
+                alvoTexto.appendChild(avisoCard);
+            }
+            avisoCard.textContent = `Bloqueado: conclua o Nível 0${nivelCard - 1} na ordem`;
+        } else if (avisoCard) {
+            avisoCard.remove();
+        }
     });
 }
 
 function carregarDesafio(indice) {
+    if (indice < 0 || indice >= desafios.length) return;
+
     indiceDesafioAtual = indice;
     const desafio = desafios[indiceDesafioAtual];
-    tentativasRestantes = 3;
+
+    tentativasRestantes = TENTATIVAS_MAXIMAS;
     desafioConcluido = false;
 
+    resetarEstadoBanco();
     atualizarNivelUI(desafio.nivel);
+    atualizarContadorTentativas();
+    ocultarDica();
 
     if (dom.conceitoDesafio) dom.conceitoDesafio.textContent = desafio.conceito;
     if (dom.tituloDesafio) dom.tituloDesafio.textContent = desafio.titulo;
     if (dom.enunciadoDesafio) dom.enunciadoDesafio.textContent = desafio.enunciado;
 
-    atualizarContadorTentativas();
-
     if (dom.sqlInput) {
         dom.sqlInput.value = "";
         dom.sqlInput.disabled = false;
-        dom.sqlInput.focus();
     }
 
     if (dom.btnExecutar) dom.btnExecutar.disabled = false;
     if (dom.btnProximo) dom.btnProximo.hidden = true;
     if (dom.resultadoTabela) {
-        dom.resultadoTabela.innerHTML = "<p>Nenhum resultado disponível.</p>";
+        dom.resultadoTabela.innerHTML = "<p>Execute uma consulta SQL para visualizar o resultado.</p>";
     }
 
+    exibirFeedback(`Desafio #${desafio.id} carregado. Escreva sua consulta SQL.`, "info");
+}
+
+function reiniciarDesafioAtual() {
+    const desafio = desafios[indiceDesafioAtual];
+    tentativasRestantes = TENTATIVAS_MAXIMAS;
+    desafioConcluido = false;
+
+    resetarEstadoBanco();
+    atualizarContadorTentativas();
     ocultarDica();
-    exibirFeedback(`Desafio ${indice + 1} de ${desafios.length} carregado. Aguardando comando SQL...`, "info");
+
+    if (dom.sqlInput) {
+        dom.sqlInput.value = "";
+        dom.sqlInput.disabled = false;
+    }
+    if (dom.btnExecutar) dom.btnExecutar.disabled = false;
+    if (dom.btnProximo) dom.btnProximo.hidden = true;
+    if (dom.resultadoTabela) {
+        dom.resultadoTabela.innerHTML = "<p>Tentativas esgotadas. O desafio foi reiniciado.</p>";
+    }
+
+    exibirFeedback(
+        `Tentativas esgotadas no desafio "${desafio.titulo}". O desafio foi reiniciado com ${TENTATIVAS_MAXIMAS} tentativas.`,
+        "aviso"
+    );
 }
 
 function selecionarNivel(nivelDesejado) {
+    const nivelAtual = desafios[indiceDesafioAtual]?.nivel;
+    if (nivelDesejado === nivelAtual) return;
+
+    if (nivelDesejado > maiorNivelDesbloqueado) {
+        exibirFeedback(
+            `Nível 0${nivelDesejado} bloqueado: conclua todos os desafios do Nível 0${nivelDesejado - 1} na ordem antes de avançar.`,
+            "aviso"
+        );
+        return;
+    }
+
     const idx = desafios.findIndex((d) => d.nivel === nivelDesejado);
     if (idx !== -1) {
-        resetarEstadoBanco();
         carregarDesafio(idx);
         exibirFeedback(`Nível 0${nivelDesejado} selecionado.`, "info");
     }
 }
 
-function reiniciarDesafioAtual() {
-    exibirFeedback("Suas 3 tentativas acabaram. Reiniciando o desafio...", "erro");
-    resetarEstadoBanco();
-
-    setTimeout(() => {
-        carregarDesafio(indiceDesafioAtual);
-        exibirFeedback("Desafio reiniciado. Consulte a dica para avançar.", "info");
-        exibirDica();
-    }, 1200);
-}
-
-function avancarDesafio() {
-    const nivelAnterior = desafios[indiceDesafioAtual].nivel;
-
-    if (indiceDesafioAtual + 1 < desafios.length) {
-        const proximoIndice = indiceDesafioAtual + 1;
-        const proximoNivel = desafios[proximoIndice].nivel;
-
-        carregarDesafio(proximoIndice);
-
-        if (proximoNivel > nivelAnterior) {
-            exibirFeedback(`Nível 0${proximoNivel} (${NIVEIS_META[proximoNivel].missao}) desbloqueado!`, "sucesso");
-        }
-    } else {
-        finalizarJogo();
-    }
-}
-
-function finalizarJogo() {
-    desafioConcluido = true;
-    if (dom.btnExecutar) dom.btnExecutar.disabled = true;
-    if (dom.btnProximo) dom.btnProximo.hidden = true;
-    if (dom.sqlInput) dom.sqlInput.disabled = true;
-
-    exibirFeedback(
-        "Sistema restaurado! Você concluiu todos os 12 desafios do SQL Burger.",
-        "sucesso"
-    );
-}
-
 function executarQueryJogador() {
-    if (!db || desafioConcluido) return;
-
-    const queryUsuario = dom.sqlInput ? dom.sqlInput.value.trim() : "";
-
-    if (!queryUsuario) {
-        exibirFeedback("Digite um comando SQL antes de executar.", "aviso");
+    if (!db) {
+        exibirFeedback("O banco de dados ainda não foi inicializado.", "erro");
         return;
     }
 
-    const desafioAtual = desafios[indiceDesafioAtual];
+    if (desafioConcluido) {
+        exibirFeedback("Este desafio já foi concluído. Clique em PRÓXIMO DESAFIO.", "sucesso");
+        return;
+    }
+
+    const queryJogador = dom.sqlInput ? dom.sqlInput.value.trim() : "";
+    if (!queryJogador) {
+        exibirFeedback("Digite uma consulta SQL antes de executar.", "aviso");
+        return;
+    }
+
+    const desafio = desafios[indiceDesafioAtual];
 
     try {
-        const resultadoUsuario = db.exec(queryUsuario);
-        renderizarTabela(resultadoUsuario);
+        resetarEstadoBanco();
+        const resultadoJogador = db.exec(queryJogador);
+        renderizarTabela(resultadoJogador);
 
         resetarEstadoBanco();
-        const resultadoEsperado = db.exec(desafioAtual.queryEsperada);
+        const resultadoEsperado = db.exec(desafio.queryEsperada);
 
-        if (compararResultadosSQL(resultadoUsuario, resultadoEsperado)) {
-            tratarAcerto(desafioAtual);
+        if (compararResultados(resultadoJogador, resultadoEsperado)) {
+            tratarAcerto(desafio);
         } else {
-            tratarErro("A consulta foi executada, mas o resultado não corresponde ao esperado.");
+            tratarErro("O resultado retornado não corresponde ao esperado para este desafio.");
         }
-    } catch (erroSQL) {
-        resetarEstadoBanco();
+    } catch (erro) {
         if (dom.resultadoTabela) {
-            dom.resultadoTabela.innerHTML = `<p class="erro-sql">Erro SQL: ${escaparHTML(erroSQL.message)}</p>`;
+            dom.resultadoTabela.innerHTML = `<p class="erro-sql">${escaparHTML(erro.message)}</p>`;
         }
-        tratarErro(`Erro de execução SQL: ${erroSQL.message}`);
+        tratarErro(`Erro na consulta SQL: ${erro.message}`);
     }
 }
 
-function compararResultadosSQL(resUsuario, resEsperado) {
-    if (resUsuario.length === 0 && resEsperado.length === 0) return true;
-    if (resUsuario.length !== resEsperado.length) return false;
+function compararResultados(resA, resB) {
+    const tabA = resA && resA.length > 0 ? resA[0] : null;
+    const tabB = resB && resB.length > 0 ? resB[0] : null;
 
-    for (let i = 0; i < resEsperado.length; i++) {
-        const tabelaUser = resUsuario[i];
-        const tabelaEsp = resEsperado[i];
+    if (!tabA && !tabB) return true;
+    if (!tabA || !tabB) return false;
 
-        if (tabelaUser.columns.length !== tabelaEsp.columns.length) return false;
+    if (tabA.columns.length !== tabB.columns.length) return false;
+    if (tabA.values.length !== tabB.values.length) return false;
 
-        for (let c = 0; c < tabelaEsp.columns.length; c++) {
-            const colUser = String(tabelaUser.columns[c]).trim().toLowerCase();
-            const colEsp = String(tabelaEsp.columns[c]).trim().toLowerCase();
-            if (colUser !== colEsp) return false;
-        }
+    for (let i = 0; i < tabA.values.length; i++) {
+        const linhaA = tabA.values[i];
+        const linhaB = tabB.values[i];
+        for (let j = 0; j < linhaA.length; j++) {
+            const valA = linhaA[j];
+            const valB = linhaB[j];
 
-        if (tabelaUser.values.length !== tabelaEsp.values.length) return false;
-
-        for (let r = 0; r < tabelaEsp.values.length; r++) {
-            const linhaUser = tabelaUser.values[r];
-            const linhaEsp = tabelaEsp.values[r];
-
-            for (let c = 0; c < linhaEsp.length; c++) {
-                if (!valoresIguais(linhaUser[c], linhaEsp[c])) return false;
+            if (typeof valA === "number" && typeof valB === "number") {
+                if (Math.abs(valA - valB) > 0.01) return false;
+            } else if (String(valA) !== String(valB)) {
+                return false;
             }
         }
     }
@@ -393,19 +424,49 @@ function compararResultadosSQL(resUsuario, resEsperado) {
     return true;
 }
 
-function valoresIguais(valA, valB) {
-    if (valA === null && valB === null) return true;
-    if (valA === null || valB === null) return false;
-
-    if (typeof valA === "number" && typeof valB === "number") {
-        return Math.abs(valA - valB) < 0.001;
+function avancarDesafio() {
+    if (!desafioConcluido) {
+        exibirFeedback("Conclua o desafio atual na ordem antes de avançar.", "aviso");
+        return;
     }
 
-    return String(valA).trim() === String(valB).trim();
+    const desafioAtual = desafios[indiceDesafioAtual];
+    const nivelAnterior = desafioAtual.nivel;
+
+    if (indiceDesafioAtual + 1 < desafios.length) {
+        const proximoIndice = indiceDesafioAtual + 1;
+        const proximoDesafio = desafios[proximoIndice];
+
+        if (proximoDesafio.nivel > nivelAnterior && !nivelEstaConcluido(nivelAnterior)) {
+            exibirFeedback(
+                `Finalize todos os desafios do Nível 0${nivelAnterior} para desbloquear o Nível 0${proximoDesafio.nivel}.`,
+                "aviso"
+            );
+            return;
+        }
+
+        carregarDesafio(proximoIndice);
+
+        if (proximoDesafio.nivel > nivelAnterior) {
+            exibirFeedback(
+                `Nível 0${proximoDesafio.nivel} (${NIVEIS_META[proximoDesafio.nivel].missao}) desbloqueado!`,
+                "sucesso"
+            );
+        }
+    } else {
+        finalizarJogo();
+    }
 }
 
 function tratarAcerto(desafio) {
     desafioConcluido = true;
+    desafiosConcluidos.add(desafio.id);
+
+    if (nivelEstaConcluido(desafio.nivel) && desafio.nivel < 3) {
+        maiorNivelDesbloqueado = Math.max(maiorNivelDesbloqueado, desafio.nivel + 1);
+        atualizarNivelUI(desafio.nivel);
+    }
+
     exibirFeedback(`Consulta validada! Desafio "${desafio.titulo}" concluído.`, "sucesso");
 
     if (dom.btnExecutar) dom.btnExecutar.disabled = true;
@@ -420,6 +481,19 @@ function tratarAcerto(desafio) {
     } else {
         finalizarJogo();
     }
+}
+
+function finalizarJogo() {
+    desafioConcluido = true;
+    if (dom.btnExecutar) dom.btnExecutar.disabled = true;
+    if (dom.btnProximo) dom.btnProximo.hidden = true;
+    if (dom.conceitoDesafio) dom.conceitoDesafio.textContent = "CONCLUÍDO";
+    if (dom.tituloDesafio) dom.tituloDesafio.textContent = "Sistema Restaurado!";
+    if (dom.enunciadoDesafio) {
+        dom.enunciadoDesafio.textContent =
+            "Parabéns! Você concluiu todos os 12 desafios dos 3 níveis e restaurou as operações da rede SQL Burger.";
+    }
+    exibirFeedback("Operação concluída com sucesso! Todos os níveis foram finalizados.", "sucesso");
 }
 
 function tratarErro(motivo) {
@@ -509,19 +583,24 @@ function escaparHTML(texto) {
 }
 
 function abrirModalRegras() {
-    if (dom.modalRegras) {
-        dom.modalRegras.hidden = false;
-    }
+    if (!dom.modalRegras) return;
+    dom.modalRegras.hidden = false;
+    dom.modalRegras.style.display = "flex";
 }
 
 function fecharModalRegras() {
-    if (dom.modalRegras) {
-        dom.modalRegras.hidden = true;
-    }
+    if (!dom.modalRegras) return;
+    dom.modalRegras.hidden = true;
+    dom.modalRegras.style.display = "none";
 }
 
 document.addEventListener("DOMContentLoaded", () => {
     mapearElementosDOM();
+
+    const botoesRegras = document.querySelectorAll("#btn-abrir-regras, #btn-abrir-regras-inicio, .js-abrir-regras");
+    botoesRegras.forEach((btn) => {
+    btn.addEventListener("click", abrirModalRegras);
+    });
 
     if (dom.btnExecutar) {
         dom.btnExecutar.addEventListener("click", executarQueryJogador);
@@ -571,6 +650,27 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         });
     }
+
+    const telaInicial = document.getElementById("tela-inicial");
+    const telaJogo = document.querySelector(".game-container");
+    const btnIniciarJogo = document.getElementById("btn-iniciar-jogo");
+
+    if (telaJogo) {
+        telaJogo.hidden = true;
+        telaJogo.style.display = "none";
+    }
+
+    btnIniciarJogo?.addEventListener("click", () => {
+        if (telaInicial) {
+            telaInicial.hidden = true;
+            telaInicial.style.display = "none";
+        }
+        if (telaJogo) {
+            telaJogo.hidden = false;
+            telaJogo.style.display = "flex";
+        }
+        dom.sqlInput?.focus();
+    });
 
     inicializarBancoDeDados();
 });

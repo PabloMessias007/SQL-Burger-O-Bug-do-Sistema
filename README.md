@@ -3,68 +3,68 @@
 **Jogue online:** https://pablomessias007.github.io/SQL-Burger-O-Bug-do-Sistema/
 
 ## 📖 Sobre o Jogo
-O sistema de gestão da rede de delivery **SQL Burger** sofreu uma falha crítica e os relatórios financeiros e operacionais da noite ficaram inacessíveis. No papel de Analista de Dados, o jogador precisa escrever e executar comandos SQL reais para recuperar informações, auditar faturamentos e normalizar a operação antes do fechamento do caixa.
+O sistema de gestão da rede **SQL Burger** sofreu uma falha crítica e os relatórios operacionais e financeiros ficaram instáveis. Assumindo o papel de operador no terminal SQLite, o jogador deve escrever e executar comandos SQL reais para recuperar dados, auditar métricas e restaurar as consultas do sistema.
 
 ---
 
 ## 📜 Manual de Regras
-- **Objetivo:** Resolver todos os desafios de consulta e análise de dados ao longo dos 3 níveis do sistema para restaurar os relatórios do restaurante e concluir o turno com sucesso.
-- **Jogadores:** 1 jogador (modo individual direto no navegador).
-- **Como jogar:** Em cada etapa, o jogador lê a solicitação do gerente ou da equipe operacional, analisa o esquema das tabelas disponíveis na tela, digita o comando SQL correspondente no terminal do jogo e clica em **Executar**.
+- **Objetivo:** Concluir todos os desafios dos 3 níveis sequenciais para restaurar as consultas e finalizar a operação do sistema.
+- **Número de jogadores:** 1 jogador (modo individual direto no navegador, sem necessidade de instalação).
+- **Como se joga:** Em cada desafio, o jogador lê o diagnóstico e o enunciado, consulta a estrutura das tabelas na barra lateral, digita a consulta SQL no terminal e clica em **EXECUTAR QUERY** (ou pressiona `Ctrl/Cmd + Enter`). Se o resultado corresponder ao esperado, o desafio é concluído e libera o próximo.
 - **Como passar de nível:** O jogo possui **3 níveis sequenciais** (Nível 1 → Nível 2 → Nível 3). Para desbloquear o próximo nível, o jogador deve concluir corretamente todos os desafios do nível atual na ordem apresentada.
-- **Em caso de erro:** Caso o comando contenha erro de sintaxe ou retorne um resultado diferente do esperado, o sistema exibe uma mensagem de alerta indicando a falha, desconta 1 tentativa (de um total de 3 por desafio) e libera uma dica sobre a cláusula SQL necessária. Se as tentativas zerarem, o desafio é reiniciado para uma nova tentativa.
+- **Em caso de erro:** Consultas com erro de sintaxe ou resultado diferente do esperado descontam 1 tentativa (de um total de 3 por desafio) e exibem a mensagem de falha na saída. O jogador pode usar o botão **DICA** quando precisar de orientação. Se as 3 tentativas acabarem, o desafio atual é reiniciado.
 
 ---
 
 ## 🗺️ Níveis e Conceitos SQL
-Cada nível aplica na prática **4 conceitos fundamentais** de Banco de Dados:
+Cada nível aborda **4 conceitos** de Banco de Dados aplicadas em desafios práticos:
 
-- **Nível 1 — O Auxiliar de Cozinha (Consultas e Filtros Básicos):**
+- **Nível 01 — Recuperação:**
   - `SELECT`: Seleção de colunas específicas das tabelas.
-  - `WHERE`: Filtragem de registros por condições (ex.: valores ou categorias).
-  - `ORDER BY`: Ordenação crescente (`ASC`) ou decrescente (`DESC`) dos resultados.
-  - `LIMIT`: Restrição da quantidade de linhas retornadas (ex.: top 1 ou top 5).
+  - `WHERE`: Filtragem de registros por condições (ex.: categoria ou valor mínimo).
+  - `ORDER BY`: Ordenação dos resultados (ex.: ordem decrescente por valor).
+  - `LIMIT`: Restrição da quantidade de linhas retornadas.
 
-- **Nível 2 — O Gerente de Turno (Agrupamentos e Métricas):**
-  - `GROUP BY`: Agrupamento de registros por categoria, cliente ou restaurante.
-  - `COUNT`: Contagem total de pedidos ou ocorrências.
-  - `SUM`: Soma de valores para cálculo de faturamento e gastos totais.
-  - `AVG`: Cálculo de médias (ex.: ticket médio por pedido ou categoria).
+- **Nível 02 — Auditoria:**
+  - `GROUP BY`: Agrupamento de registros por coluna (ex.: categoria).
+  - `COUNT`: Contagem de registros ou unidades.
+  - `SUM`: Soma de valores numéricos (ex.: faturamento total).
+  - `AVG`: Cálculo de média (ex.: ticket médio arredondado).
 
-- **Nível 3 — O Administrador do Sistema (Junções e Filtros Avançados):**
-  - `JOIN`: Combinação de registros relacionados entre restaurantes e pedidos_novo.
-  - `DISTINCT`: Remoção de valores duplicados nos resultados.
-  - `HAVING`: Filtragem de resultados após funções de agregação (ex.: faturamento acima de R$ 500).
-  - `DISTINCT`: Eliminação de valores duplicados nas consultas.
+- **Nível 03 — Restauração:**
+  - `JOIN`: Junção de registros entre `restaurantes` e `pedidos_novo`.
+  - `DISTINCT`: Eliminação de valores repetidos nos resultados.
+  - `HAVING`: Filtragem de grupos após agregação (ex.: faturamento total `>= 300`).
+  - `ORDER BY`: Ordenação dos resultados agregados/cruzados.
 
 ---
 
 ## 🗄️ Modelo de Dados
-O banco de dados do jogo é composto por duas tabelas principais relacionadas entre si:
+O banco de dados em memória utiliza duas tabelas relacionadas:
 
-1. **`restaurantes`** (Armazena o cadastro das unidades parceiras)
+1. **`restaurantes`** (Unidades cadastradas na rede)
    - `id_restaurante` (`INTEGER`, **PRIMARY KEY**): Identificador único do restaurante.
-   - `restaurante` (`TEXT`): Nome comercial do estabelecimento.
-   - `categoria` (`TEXT`): Tipo de culinária (ex.: Lanches, Japonesa, Pizzaria).
+   - `restaurante` (`TEXT`): Nome da unidade.
+   - `categoria` (`TEXT`): Categoria do estabelecimento (ex.: `Hamburgueria`, `Pizzaria`, `Japonesa`, `Italiana`, `Mexicana`).
 
-2. **`pedidos_novo`** (Armazena o histórico de vendas realizadas)
+2. **`pedidos_novo`** (Pedidos registrados no sistema)
    - `id_pedido` (`INTEGER`, **PRIMARY KEY**): Identificador único do pedido.
-   - `id_restaurante` (`INTEGER`, **FOREIGN KEY**): Referência ao `id_restaurante` da tabela `restaurantes`.
-   - `cliente` (`TEXT`): Nome do cliente que realizou a compra.
-   - `valor` (`INTEGER`): Valor total do pedido em reais.
+   - `id_restaurante` (`INTEGER`, **FOREIGN KEY**): Referência a `restaurantes(id_restaurante)`.
+   - `cliente` (`TEXT`): Nome do cliente.
+   - `valor` (`INTEGER`): Valor do pedido.
 
 ---
 
 ## 💻 Tecnologias Utilizadas
-- **HTML5, CSS3 e JavaScript:** Interface interativa e regras de progressão.
-- **SQL.js (SQLite via WebAssembly):** Execução real de comandos SQL diretamente no navegador, sem necessidade de instalação.
-- **GitHub Pages:** Hospedagem gratuita e acesso via link público.
+- **HTML5, CSS3 e JavaScript:** Interface, terminal interativo e controle sequencial de progressão.
+- **SQL.js (SQLite via WebAssembly):** Execução de consultas SQLite diretamente no navegador.
+- **GitHub Pages:** Publicação e acesso via link online.
 
 ---
 
 ## 👥 Equipe
-- Augusto Rocha.
-- José Paulo.
-- Pablo Messias.
+- Augusto Rocha
+- José Paulo
+- Pablo Messias
 - Pedro Lucas
-- Victório Augusto.
+- Victório Augusto
