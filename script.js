@@ -146,8 +146,8 @@ const desafios = [
         titulo: "Categorias Ativas em Pedidos",
         conceito: "DISTINCT + JOIN",
         enunciado: "Liste sem duplicidades (DISTINCT) a categoria dos restaurantes que já receberam pedidos na tabela pedidos_novo.",
-        queryEsperada: "SELECT DISTINCT restaurantes.categoria FROM restaurantes INNER JOIN pedidos_novo ON restaurantes.id_restaurante = pedidos_novo.id_restaurante;",
-        dica: "Use SELECT DISTINCT restaurantes.categoria após o INNER JOIN."
+        queryEsperada: "SELECT DISTINCT restaurantes.categoria FROM restaurantes JOIN pedidos_novo ON restaurantes.id_restaurante = pedidos_novo.id_restaurante;",
+        dica: "Use SELECT DISTINCT restaurantes.categoria após o JOIN."
     },
     {
         nivel: 3,
