@@ -32,8 +32,8 @@ Cada nível aplica na prática **4 conceitos fundamentais** de Banco de Dados:
   - `AVG`: Cálculo de médias (ex.: ticket médio por pedido ou categoria).
 
 - **Nível 3 — O Administrador do Sistema (Junções e Filtros Avançados):**
-  - `INNER JOIN`: Cruzamento de dados entre as tabelas `restaurantes` e `pedidos_novo`.
-  - `LEFT JOIN`: Identificação de registros sem correspondência (ex.: restaurantes sem vendas).
+  - `JOIN`: Combinação de registros relacionados entre restaurantes e pedidos_novo.
+  - `DISTINCT`: Remoção de valores duplicados nos resultados.
   - `HAVING`: Filtragem de resultados após funções de agregação (ex.: faturamento acima de R$ 500).
   - `DISTINCT`: Eliminação de valores duplicados nas consultas.
 
