@@ -48,38 +48,38 @@ const desafiosNivel1 = [
     {
         nivel: 1,
         id: 1,
-        titulo: "Catálogo de Parceiros",
+        titulo: "Recuperar Lista de Restaurantes",
         conceito: "SELECT",
-        enunciado: "O painel inicial apagou a lista de unidades. Recupere apenas o nome (restaurante) e a categoria de todos os restaurantes cadastrados.",
+        enunciado: "O painel de parceiros perdeu a visualização básica. Selecione apenas as colunas restaurante e categoria da tabela restaurantes.",
         queryEsperada: "SELECT restaurante, categoria FROM restaurantes;",
-        dica: "Informe apenas as duas colunas desejadas separadas por vírgula após o comando de seleção."
+        dica: "Evite o asterisco (*): especifique apenas as colunas desejadas e a tabela de origem."
     },
     {
         nivel: 1,
         id: 2,
-        titulo: "Filtro de Hamburguerias",
+        titulo: "Pedidos de Valor Alto",
         conceito: "WHERE",
-        enunciado: "Localize os registros da tabela restaurantes cuja categoria seja exatamente 'Hamburgueria'. Exiba restaurante e categoria.",
-        queryEsperada: "SELECT restaurante, categoria FROM restaurantes WHERE categoria = 'Hamburgueria';",
-        dica: "Aplique uma condição de igualdade sobre a coluna de categoria usando aspas simples."
+        enunciado: "A cozinha precisa conferir os pedidos maiores ou iguais a 100. Retorne todas as colunas de pedidos_novo onde valor seja maior ou igual a 100.",
+        queryEsperada: "SELECT * FROM pedidos_novo WHERE valor >= 100;",
+        dica: "Use uma cláusula condicional para filtrar linhas com base no campo valor."
     },
     {
         nivel: 1,
         id: 3,
-        titulo: "Pedidos de Alto Valor",
+        titulo: "Ranking por Valor do Pedido",
         conceito: "ORDER BY",
-        enunciado: "Liste cliente e valor da tabela pedidos_novo para pedidos com valor maior ou igual a 100, ordenados do maior valor para o menor.",
-        queryEsperada: "SELECT cliente, valor FROM pedidos_novo WHERE valor >= 100 ORDER BY valor DESC;",
-        dica: "Filtre os valores mínimos e utilize ordenação decrescente ao final da consulta."
+        enunciado: "Organize a fila de auditoria mostrando cliente e valor da tabela pedidos_novo do maior valor para o menor.",
+        queryEsperada: "SELECT cliente, valor FROM pedidos_novo ORDER BY valor DESC;",
+        dica: "Pense em como ordenar um resultado numericamente de forma decrescente pela coluna de valor."
     },
     {
         nivel: 1,
         id: 4,
-        titulo: "Top 3 Maiores Pedidos",
+        titulo: "Top 3 Pedidos Mais Caros",
         conceito: "LIMIT",
-        enunciado: "Exiba id_pedido, cliente e valor dos 3 pedidos com maior valor na tabela pedidos_novo.",
-        queryEsperada: "SELECT id_pedido, cliente, valor FROM pedidos_novo ORDER BY valor DESC LIMIT 3;",
-        dica: "Ordene do maior para o menor valor e restrinja a quantidade máxima de linhas retornadas."
+        enunciado: "Para fechar o resumo rápido do turno, exiba apenas cliente e valor dos 3 pedidos de maior valor em pedidos_novo.",
+        queryEsperada: "SELECT cliente, valor FROM pedidos_novo ORDER BY valor DESC LIMIT 3;",
+        dica: "Primeiro garanta a ordem correta dos valores e depois restrinja a quantidade de linhas retornadas."
     }
 ];
 

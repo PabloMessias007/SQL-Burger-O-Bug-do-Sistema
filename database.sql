@@ -121,7 +121,7 @@ FROM pedidos_novo;`,
         titulo: "Cálculo do Ticket Médio",
         conceito: "AVG",
         enunciado: "Descubra qual foi o valor médio gasto por pedido na noite, arredondado para 2 casas decimais (use o apelido ticket_medio).",
-        queryEsperada: `SELECT ROUND(AVG(valor), 2) AS ticket_medio
+        queryEsperada: `SELECT AVG(valor) AS faturamento_total
 FROM pedidos_novo;`,
         dica: "Combine a função que calcula médias aritméticas com uma função de arredondamento."
     }
