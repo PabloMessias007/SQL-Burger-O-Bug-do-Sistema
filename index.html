@@ -1,1 +1,485 @@
 
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#100e10">
+
+    <title>SQL Burger | O Bug do Sistema</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <!-- SQL.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
+
+    <!-- Lógica do jogo -->
+    <script src="script.js" defer></script>
+</head>
+
+<body>
+
+    <div class="background-effects"></div>
+
+    <!-- CABEÇALHO -->
+    <header class="topbar">
+
+        <a href="#" class="brand">
+            <div class="brand-icon">🍔</div>
+
+            <div class="brand-text">
+                <h1>SQL<span>BURGER</span></h1>
+                <small>O BUG DO SISTEMA</small>
+            </div>
+        </a>
+
+        <div class="topbar-center">
+            <span class="online-dot"></span>
+            SISTEMA EM MODO DE RECUPERAÇÃO
+        </div>
+
+        <button id="btn-abrir-regras" class="rules-button" type="button">
+            <span>?</span> MANUAL DE REGRAS
+        </button>
+
+    </header>
+
+
+    <!-- CONTEÚDO -->
+    <main class="game-layout">
+
+        <!-- MENU LATERAL -->
+        <aside class="sidebar">
+
+            <div class="sidebar-heading">
+                <span class="section-label">CENTRAL DE OPERAÇÕES</span>
+                <h2>MISSÕES</h2>
+            </div>
+
+            <div class="mission-list">
+
+                <div class="mission-card active">
+                    <div class="mission-number">01</div>
+
+                    <div class="mission-info">
+                        <strong>Auxiliar de Cozinha</strong>
+                        <small>Consultas básicas</small>
+                    </div>
+
+                    <span class="mission-status">●</span>
+                </div>
+
+                <div class="mission-card locked">
+                    <div class="mission-number">02</div>
+
+                    <div class="mission-info">
+                        <strong>Gerente de Turno</strong>
+                        <small>Agrupamentos e métricas</small>
+                    </div>
+
+                    <span class="lock-icon">🔒</span>
+                </div>
+
+                <div class="mission-card locked">
+                    <div class="mission-number">03</div>
+
+                    <div class="mission-info">
+                        <strong>Administrador</strong>
+                        <small>Consultas avançadas</small>
+                    </div>
+
+                    <span class="lock-icon">🔒</span>
+                </div>
+
+            </div>
+
+            <div class="sidebar-divider"></div>
+
+            <div class="database-heading">
+                <span class="section-label">ESTRUTURA DO SISTEMA</span>
+                <h3>DATABASE</h3>
+            </div>
+
+            <!-- TABELA RESTAURANTES -->
+            <section class="schema-card">
+
+                <div class="schema-title">
+                    <span class="table-icon">▤</span>
+                    <strong>restaurantes</strong>
+                </div>
+
+                <div class="schema-field">
+                    <span>🔑</span>
+                    id_restaurante
+                    <small>INTEGER</small>
+                </div>
+
+                <div class="schema-field">
+                    <span>·</span>
+                    restaurante
+                    <small>TEXT</small>
+                </div>
+
+                <div class="schema-field">
+                    <span>·</span>
+                    categoria
+                    <small>TEXT</small>
+                </div>
+
+            </section>
+
+            <!-- TABELA PEDIDOS -->
+            <section class="schema-card">
+
+                <div class="schema-title">
+                    <span class="table-icon">▤</span>
+                    <strong>pedidos_novo</strong>
+                </div>
+
+                <div class="schema-field">
+                    <span>🔑</span>
+                    id_pedido
+                    <small>INTEGER</small>
+                </div>
+
+                <div class="schema-field">
+                    <span>🔗</span>
+                    id_restaurante
+                    <small>INTEGER</small>
+                </div>
+
+                <div class="schema-field">
+                    <span>·</span>
+                    cliente
+                    <small>TEXT</small>
+                </div>
+
+                <div class="schema-field">
+                    <span>·</span>
+                    valor
+                    <small>INTEGER</small>
+                </div>
+
+            </section>
+
+            <div class="sidebar-footer">
+                <span class="online-dot"></span>
+                BANCO DE DADOS DISPONÍVEL
+            </div>
+
+        </aside>
+
+
+        <!-- ÁREA PRINCIPAL -->
+        <section class="game-content">
+
+            <!-- BARRA DE STATUS -->
+            <div class="game-status">
+
+                <div class="status-block">
+                    <span class="status-label">OPERAÇÃO ATUAL</span>
+                    <strong id="nivel-atual">NÍVEL 01</strong>
+                </div>
+
+                <div class="status-block attempts-block">
+                    <span class="status-label">TENTATIVAS RESTANTES</span>
+                    <strong id="tentativas-restantes">03</strong>
+                </div>
+
+                <div class="status-block system-block">
+                    <span class="status-label">STATUS</span>
+                    <strong><span class="online-dot"></span> EM EXECUÇÃO</strong>
+                </div>
+
+            </div>
+
+
+            <!-- APRESENTAÇÃO DA MISSÃO -->
+            <section class="mission-banner">
+
+                <div class="mission-content">
+
+                    <div class="mission-tag">
+                        <span>●</span> MISSÃO ATIVA
+                    </div>
+
+                    <h2 id="titulo-desafio">CARREGANDO MISSÃO...</h2>
+
+                    <p id="enunciado-desafio">
+                        Aguarde enquanto o sistema carrega as informações
+                        da operação.
+                    </p>
+
+                </div>
+
+                <div class="mission-decoration">
+                    <span>SQL</span>
+                    <strong>!</strong>
+                </div>
+
+            </section>
+
+
+            <!-- ÁREA DO TERMINAL -->
+            <section class="terminal-panel">
+
+                <div class="terminal-header">
+
+                    <div class="terminal-title">
+                        <span class="terminal-icon">⌘</span>
+
+                        <div>
+                            <strong>TERMINAL SQL</strong>
+                            <small>EXECUTOR DE CONSULTAS</small>
+                        </div>
+                    </div>
+
+                    <span class="terminal-language">SQLITE / SQL</span>
+
+                </div>
+
+
+                <div class="terminal-body">
+
+                    <div class="terminal-instruction">
+                        <span class="terminal-prompt">ROOT@SQL-BURGER:~$</span>
+                        <p>Insira seu comando SQL abaixo.</p>
+                    </div>
+
+                    <label for="sql-input" class="sr-only">
+                        Editor de comandos SQL
+                    </label>
+
+                    <div class="code-editor">
+
+                        <div class="line-numbers">
+                            01<br>
+                            02<br>
+                            03<br>
+                            04<br>
+                            05<br>
+                        </div>
+
+                        <textarea
+                            id="sql-input"
+                            spellcheck="false"
+                            autocomplete="off"
+                            autocapitalize="off"
+                            placeholder="SELECT * FROM restaurantes;"
+                        ></textarea>
+
+                    </div>
+
+
+                    <div class="terminal-actions">
+
+                        <button
+                            id="btn-executar"
+                            class="execute-button"
+                            type="button"
+                        >
+                            <span>▶</span> EXECUTAR COMANDO
+                        </button>
+
+                        <button
+                            id="btn-dica"
+                            class="hint-button"
+                            type="button"
+                        >
+                            💡 SOLICITAR DICA
+                        </button>
+
+                    </div>
+
+                    <div id="area-dica" aria-live="polite"></div>
+
+                    <div
+                        id="mensagem-feedback"
+                        role="status"
+                        aria-live="polite"
+                    ></div>
+
+                </div>
+
+            </section>
+
+
+            <!-- RESULTADOS -->
+            <section class="results-panel">
+
+                <div class="results-header">
+
+                    <div>
+                        <span class="section-label">SAÍDA DO SISTEMA</span>
+                        <h3>RESULTADO DA CONSULTA</h3>
+                    </div>
+
+                    <span class="results-indicator">
+                        ● CONSOLE
+                    </span>
+
+                </div>
+
+                <div id="resultado-tabela" class="results-content">
+
+                    <div class="empty-result">
+                        <span>▤</span>
+                        <p>NENHUM RESULTADO DISPONÍVEL</p>
+                        <small>Execute um comando SQL para visualizar os dados.</small>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- AVANÇAR DESAFIO -->
+            <div class="next-area">
+
+                <span class="next-description">
+                    CONCLUA A MISSÃO PARA CONTINUAR
+                </span>
+
+                <button
+                    id="btn-proximo"
+                    class="next-button"
+                    type="button"
+                    disabled
+                >
+                    PRÓXIMA MISSÃO <span>→</span>
+                </button>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- MODAL DE REGRAS -->
+    <div id="modal-regras" class="modal" role="dialog"
+         aria-modal="true" aria-labelledby="titulo-regras" hidden>
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+
+                <div>
+                    <span class="section-label">GUIA DO JOGADOR</span>
+                    <h2 id="titulo-regras">MANUAL DE REGRAS</h2>
+                </div>
+
+                <button
+                    id="btn-fechar-regras"
+                    class="close-modal"
+                    type="button"
+                    aria-label="Fechar manual"
+                >
+                    ×
+                </button>
+
+            </div>
+
+            <div class="modal-body">
+
+                <section class="rule-item">
+                    <span class="rule-number">01</span>
+
+                    <div>
+                        <h3>OBJETIVO</h3>
+                        <p>
+                            Recuperar o sistema da rede SQL Burger por meio
+                            da resolução de desafios utilizando comandos SQL.
+                            O jogador deverá consultar, analisar e manipular
+                            os dados para restaurar a operação.
+                        </p>
+                    </div>
+                </section>
+
+
+                <section class="rule-item">
+                    <span class="rule-number">02</span>
+
+                    <div>
+                        <h3>NÚMERO DE JOGADORES</h3>
+                        <p>
+                            O jogo é desenvolvido para 1 jogador, que assume
+                            o papel de Analista de Dados responsável pela
+                            recuperação do sistema.
+                        </p>
+                    </div>
+                </section>
+
+
+                <section class="rule-item">
+                    <span class="rule-number">03</span>
+
+                    <div>
+                        <h3>COMO JOGAR</h3>
+                        <p>
+                            Leia o enunciado de cada missão, analise as
+                            tabelas disponíveis e escreva o comando SQL
+                            necessário no terminal. Clique em executar
+                            para conferir o resultado.
+                        </p>
+                    </div>
+                </section>
+
+
+                <section class="rule-item">
+                    <span class="rule-number">04</span>
+
+                    <div>
+                        <h3>PROGRESSÃO DE NÍVEIS</h3>
+
+                        <p>
+                            O jogo possui três níveis sequenciais. É
+                            necessário concluir todos os desafios do nível
+                            atual para liberar o próximo.
+                        </p>
+
+                        <ul>
+                            <li><strong>Nível 1:</strong> Auxiliar de Cozinha — consultas e filtros básicos.</li>
+                            <li><strong>Nível 2:</strong> Gerente de Turno — agrupamentos e métricas.</li>
+                            <li><strong>Nível 3:</strong> Administrador — junções e consultas avançadas.</li>
+                        </ul>
+                    </div>
+                </section>
+
+
+                <section class="rule-item">
+                    <span class="rule-number">05</span>
+
+                    <div>
+                        <h3>EM CASO DE ERRO</h3>
+                        <p>
+                            Cada desafio possui três tentativas. Um comando
+                            incorreto desconta uma tentativa. O jogador
+                            poderá solicitar uma dica para ajudar a resolver
+                            o desafio. Ao esgotar as tentativas, o desafio
+                            será reiniciado.
+                        </p>
+                    </div>
+                </section>
+
+            </div>
+
+            <div class="modal-footer">
+                <span>SQL BURGER // SISTEMA DE RECUPERAÇÃO</span>
+                <strong>BOA SORTE, ANALISTA!</strong>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- RODAPÉ -->
+    <footer class="footer">
+        <span>SQL BURGER © 2026</span>
+        <span>DESENVOLVIDO PELA EQUIPE DE BANCO DE DADOS</span>
+    </footer>
+
+</body>
+</html>
+
